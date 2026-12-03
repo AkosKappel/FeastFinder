@@ -1,13 +1,24 @@
 <template>
   <button
     type="button"
-    class="inline-flex items-center justify-center gap-2 rounded-full p-2 transition-colors"
-    :class="active ? 'text-red-600 hover:text-red-700' : 'text-gray-600 hover:text-red-600'"
+    :class="
+      withLabel
+        ? 'btn-secondary'
+        : [
+            'inline-flex items-center justify-center rounded-full p-2 transition-colors',
+            active ? 'text-red-600 hover:text-red-700' : 'text-gray-600 hover:text-red-600',
+          ]
+    "
     :aria-pressed="active"
     :aria-label="withLabel ? undefined : `Save ${meal.strMeal} to favourites`"
     @click.prevent="toggleFavourite(meal)"
   >
-    <Heart class="h-5 w-5" :fill="active ? 'currentColor' : 'none'" aria-hidden="true" />
+    <Heart
+      class="h-5 w-5"
+      :class="withLabel && active && 'text-red-600'"
+      :fill="active ? 'currentColor' : 'none'"
+      aria-hidden="true"
+    />
     <span v-if="withLabel">{{ active ? 'Saved' : 'Save' }}</span>
   </button>
 </template>

@@ -3,19 +3,24 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <h2 id="instructions-heading" class="text-2xl font-semibold">Instructions</h2>
       <div class="flex flex-wrap gap-2 print:hidden">
-        <button type="button" :class="actionClass" @click="$emit('cook')">
+        <button type="button" class="btn-secondary" @click="$emit('cook')">
           <ChefHat class="h-5 w-5" aria-hidden="true" />
           Cooking mode
         </button>
         <template v-if="readAloud.isSupported.value">
-          <button v-if="readAloud.status.value === 'idle'" type="button" :class="actionClass" @click="readAloud.play()">
+          <button
+            v-if="readAloud.status.value === 'idle'"
+            type="button"
+            class="btn-secondary"
+            @click="readAloud.play()"
+          >
             <Volume2 class="h-5 w-5" aria-hidden="true" />
             Read aloud
           </button>
           <div v-else class="flex flex-wrap gap-2" role="group" aria-label="Reading aloud">
             <button
               type="button"
-              :class="actionClass"
+              class="btn-secondary"
               :disabled="readAloud.currentStep.value <= 0"
               aria-label="Previous step"
               @click="readAloud.previous()"
@@ -25,26 +30,26 @@
             <button
               v-if="readAloud.status.value === 'playing'"
               type="button"
-              :class="actionClass"
+              class="btn-secondary"
               @click="readAloud.pause()"
             >
               <Pause class="h-5 w-5" aria-hidden="true" />
               Pause
             </button>
-            <button v-else type="button" :class="actionClass" @click="readAloud.resume()">
+            <button v-else type="button" class="btn-secondary" @click="readAloud.resume()">
               <Play class="h-5 w-5" aria-hidden="true" />
               Resume
             </button>
             <button
               type="button"
-              :class="actionClass"
+              class="btn-secondary"
               :disabled="readAloud.currentStep.value >= steps.length - 1"
               aria-label="Next step"
               @click="readAloud.next()"
             >
               <SkipForward class="h-5 w-5" aria-hidden="true" />
             </button>
-            <button type="button" :class="actionClass" @click="readAloud.stop()">
+            <button type="button" class="btn-secondary" @click="readAloud.stop()">
               <Square class="h-5 w-5" aria-hidden="true" />
               Stop
             </button>
@@ -102,7 +107,4 @@ defineProps<{
 }>();
 defineEmits<{ cook: [] }>();
 const done = defineModel<number[]>('done', { required: true });
-
-const actionClass =
-  'inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-2.5 font-medium text-gray-800 shadow-xs ring-1 ring-line hover:bg-orange-50 disabled:opacity-50';
 </script>

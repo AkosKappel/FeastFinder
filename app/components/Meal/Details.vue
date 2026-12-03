@@ -35,23 +35,23 @@
       </ul>
 
       <div class="mt-4 flex flex-wrap gap-2 print:hidden">
-        <FavouriteButton :meal="meal" with-label :class="actionClass" />
-        <button type="button" :class="actionClass" @click="planning = true">
+        <FavouriteButton :meal="meal" with-label />
+        <button type="button" class="btn-secondary" @click="planning = true">
           <CalendarPlus class="h-5 w-5" :class="isPlanned(meal.idMeal) && 'text-accent'" aria-hidden="true" />
           {{ isPlanned(meal.idMeal) ? 'In your plan' : 'Add to plan' }}
         </button>
-        <button type="button" :class="actionClass" @click="share">
+        <button type="button" class="btn-secondary" @click="share">
           <component :is="copied ? Check : Share2" class="h-5 w-5" aria-hidden="true" />
           {{ copied ? 'Link copied' : 'Share' }}
         </button>
-        <button type="button" :class="actionClass" @click="print">
+        <button type="button" class="btn-secondary" @click="print">
           <Printer class="h-5 w-5" aria-hidden="true" />
           Print
         </button>
         <button
           v-if="canKeepScreenOn"
           type="button"
-          :class="actionClass"
+          class="btn-secondary"
           :aria-pressed="screenOn"
           @click="toggleScreenOn"
         >
@@ -148,8 +148,6 @@ const props = defineProps<{ meal: Meal }>();
 const chipClass =
   'inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1 text-sm text-gray-800 shadow-xs hover:text-accent';
 const tagClass = 'inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700';
-const actionClass =
-  'inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-2.5 font-medium text-gray-800 shadow-xs ring-1 ring-line hover:bg-orange-50';
 
 const ingredients = computed(() => getIngredientsFromMeal(props.meal));
 const steps = computed(() => splitInstructions(props.meal.strInstructions));
@@ -187,18 +185,8 @@ onMounted(() => {
 });
 const goBack = () => (window.history.state?.back ? router.back() : router.push('/meals'));
 
-// Native share sheet where available (mostly phones), otherwise copy the link.
-const { share: shareNatively, isSupported: canShare } = useShare();
-const { copy, copied } = useClipboard({ copiedDuring: 2000 });
-const share = async () => {
-  const url = window.location.href;
-  if (!canShare.value) return copy(url);
-  try {
-    await shareNatively({ title: props.meal.strMeal, url });
-  } catch {
-    // The user closed the share sheet.
-  }
-};
+const { shareOrCopy, copied } = useShareOrCopy();
+const share = () => shareOrCopy({ title: props.meal.strMeal, url: window.location.href });
 
 const print = () => window.print();
 

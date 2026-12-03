@@ -88,19 +88,19 @@
       </ol>
 
       <div v-if="plan.length" class="mt-6 flex flex-wrap items-center gap-2 print:hidden">
-        <button type="button" :class="actionClass" :disabled="adding" @click="addWeekToShoppingList">
+        <button type="button" class="btn-secondary" :disabled="adding" @click="addWeekToShoppingList">
           <ShoppingBasket class="h-5 w-5" aria-hidden="true" />
           Add week to shopping list
         </button>
-        <button type="button" :class="actionClass" @click="share">
+        <button type="button" class="btn-secondary" @click="share">
           <component :is="copied ? Check : canShare ? Share2 : Copy" class="h-5 w-5" aria-hidden="true" />
           {{ copied ? 'Copied' : canShare ? 'Share' : 'Copy plan' }}
         </button>
-        <button type="button" :class="actionClass" @click="print">
+        <button type="button" class="btn-secondary" @click="print">
           <Printer class="h-5 w-5" aria-hidden="true" />
           Print
         </button>
-        <button type="button" :class="actionClass" @click="confirmClear">
+        <button type="button" class="btn-secondary" @click="confirmClear">
           <Trash2 class="h-5 w-5" aria-hidden="true" />
           Clear week
         </button>
@@ -129,9 +129,6 @@ useHead({ title: 'Meal planner' });
 const { plan, add, move, remove, clear } = useMealPlan();
 const shoppingList = useShoppingList();
 const { onImageError } = usePlaceholderImage();
-
-const actionClass =
-  'inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-2.5 font-medium text-gray-800 shadow-xs ring-1 ring-line hover:bg-orange-50 disabled:opacity-60';
 
 const picking = ref(false);
 const target = ref<{ day: number; slot: PlanSlot }>({ day: 0, slot: 'Dinner' });
@@ -168,17 +165,8 @@ const addWeekToShoppingList = async () => {
   }
 };
 
-const { share: shareNatively, isSupported: canShare } = useShare();
-const { copy, copied } = useClipboard({ copiedDuring: 2000 });
-const share = async () => {
-  const text = `Meal plan\n${mealPlanText(plan.value)}`;
-  if (!canShare.value) return copy(text);
-  try {
-    await shareNatively({ title: 'Meal plan', text });
-  } catch {
-    // The user closed the share sheet.
-  }
-};
+const { shareOrCopy, canShare, copied } = useShareOrCopy();
+const share = () => shareOrCopy({ title: 'Meal plan', text: `Meal plan\n${mealPlanText(plan.value)}` });
 
 const print = () => window.print();
 

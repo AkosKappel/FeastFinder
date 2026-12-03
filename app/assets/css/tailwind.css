@@ -37,6 +37,11 @@
   --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
+/* The light, outlined action button next to page and recipe headings. */
+@utility btn-secondary {
+  @apply inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-2.5 font-medium text-gray-800 shadow-xs ring-1 ring-line hover:bg-orange-50 disabled:opacity-60;
+}
+
 @layer base {
   body {
     @apply bg-sage font-sans text-ink antialiased;

@@ -44,15 +44,15 @@
         </ul>
 
         <div class="mt-4 flex flex-wrap gap-2">
-          <button v-if="toBuy" type="button" :class="actionClass" @click="share">
+          <button v-if="toBuy" type="button" class="btn-secondary" @click="share">
             <component :is="copied ? Check : canShare ? Share2 : Copy" class="h-5 w-5" aria-hidden="true" />
             {{ copied ? 'Copied' : canShare ? 'Share' : 'Copy list' }}
           </button>
-          <button v-if="toBuy < items.length" type="button" :class="actionClass" @click="clearBought">
+          <button v-if="toBuy < items.length" type="button" class="btn-secondary" @click="clearBought">
             <ListChecks class="h-5 w-5" aria-hidden="true" />
             Remove bought
           </button>
-          <button type="button" :class="actionClass" @click="confirmClear">
+          <button type="button" class="btn-secondary" @click="confirmClear">
             <Trash2 class="h-5 w-5" aria-hidden="true" />
             Clear list
           </button>
@@ -84,20 +84,8 @@ const sortedItems = computed(() => [...items.value].sort((a, b) => Number(a.boug
 const describeNeed = (need: ShoppingItem['needs'][number]) =>
   need.measure ? `${convertMeasure(need.measure, units.value)} for ${need.meal}` : `for ${need.meal}`;
 
-const actionClass =
-  'inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-2.5 font-medium text-gray-800 shadow-xs ring-1 ring-line hover:bg-orange-50';
-
-const { share: shareNatively, isSupported: canShare } = useShare();
-const { copy, copied } = useClipboard({ copiedDuring: 2000 });
-const share = async () => {
-  const text = `Shopping list\n${shoppingListText(items.value)}`;
-  if (!canShare.value) return copy(text);
-  try {
-    await shareNatively({ title: 'Shopping list', text });
-  } catch {
-    // The user closed the share sheet.
-  }
-};
+const { shareOrCopy, canShare, copied } = useShareOrCopy();
+const share = () => shareOrCopy({ title: 'Shopping list', text: `Shopping list\n${shoppingListText(items.value)}` });
 
 const confirmClear = () => {
   if (window.confirm('Remove everything from the shopping list?')) clear();

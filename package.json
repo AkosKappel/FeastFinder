@@ -2,6 +2,7 @@
   "name": "feast-finder",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",

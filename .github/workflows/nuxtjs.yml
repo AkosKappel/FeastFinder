@@ -44,7 +44,10 @@ jobs:
         with:
           path: ./.output/public
 
+  # e2e and Lighthouse test the exact site the build job generated and deploy publishes, so the
+  # meal index is scraped from TheMealDB once per run.
   e2e:
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -56,15 +59,17 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm generate
-        env:
-          NITRO_PRESET: github_pages
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+      - run: mkdir -p .output/public && tar -xf artifact.tar -C .output/public
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
 
   # Desktop Lighthouse on the generated site: accessibility and SEO 100, best practices 95, and
   # performance 70 (below the live score: the home page waits for photos and data from TheMealDB).
   lighthouse:
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -76,9 +81,10 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm generate
-        env:
-          NITRO_PRESET: github_pages
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+      - run: mkdir -p .output/public && tar -xf artifact.tar -C .output/public
       - run: pnpm lighthouse
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -87,7 +93,7 @@ jobs:
           path: lighthouse-report/
 
   deploy:
-    needs: [build, e2e, lighthouse]
+    needs: [e2e, lighthouse]
     runs-on: ubuntu-latest
     environment:
       name: github_pages

@@ -93,7 +93,7 @@ pnpm test:e2e
 
 ## Deployment
 
-Every push to `main` and a weekly schedule run [the workflow](.github/workflows/nuxtjs.yml). Three jobs run in parallel, each with its own `nuxt generate` (`github_pages` preset): format check, lint, type check and unit tests; end-to-end tests; and the Lighthouse budget. The site deploys to GitHub Pages only when all of them pass. The weekly run refreshes the meal index with new recipes.
+Every push to `main` and a weekly schedule run [the workflow](.github/workflows/nuxtjs.yml). The build job runs the format check, lint, type check and unit tests, then `nuxt generate` (`github_pages` preset). End-to-end tests and the Lighthouse budget then run in parallel on that same generated site, and it deploys to GitHub Pages only when both pass. The weekly run refreshes the meal index with new recipes.
 
 ## Credits
 

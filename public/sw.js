@@ -95,6 +95,8 @@ self.addEventListener('fetch', event => {
     // random.php must stay random.
     if (!url.pathname.endsWith('/random.php')) event.respondWith(staleWhileRevalidate(request, event));
   } else if (request.destination === 'image') {
-    event.respondWith(cacheFirst(request, event, IMAGES, 300));
+    // TheMealDB photos load without CORS, so they are opaque and browsers count each one as several
+    // MB of storage quota. A small cap keeps the image cache from eating the quota.
+    event.respondWith(cacheFirst(request, event, IMAGES, 60));
   }
 });

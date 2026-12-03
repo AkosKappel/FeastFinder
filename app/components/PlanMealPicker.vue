@@ -50,7 +50,6 @@
 <script setup lang="ts">
 import { Plus, Search } from '@lucide/vue';
 import type { MealPreview } from '@/types/Meal';
-import type { MealIndexEntry } from '@/utils/mealIndex';
 
 defineProps<{ title: string }>();
 const emit = defineEmits<{ pick: [meal: MealPreview] }>();
@@ -62,7 +61,7 @@ const titleId = useId();
 const query = ref('');
 const { favourites } = useFavourites();
 
-const meals = shallowRef<MealIndexEntry[]>([]);
+const { meals, load: loadMeals } = useLazyMealIndex();
 const results = computed(() =>
   query.value.trim() ? rankMatches(meals.value, query.value, meal => meal.strMeal, 8) : favourites.value,
 );
@@ -72,11 +71,7 @@ watch(open, isOpen => {
   query.value = '';
   dialog.value?.showModal();
   input.value?.focus();
-  if (!meals.value.length)
-    loadMealIndex().then(
-      index => (meals.value = index),
-      () => {},
-    );
+  loadMeals();
 });
 
 const pick = (meal: MealPreview) => {

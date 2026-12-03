@@ -41,6 +41,6 @@ import { Globe } from '@lucide/vue';
 
 useHead({ title: 'Cuisines' });
 
-const { data: meals, pending, error, refresh } = useAsyncData('meal-index', () => loadMealIndex());
+const { data: meals, pending, error, refresh } = useMealIndex();
 const cuisines = computed(() => cuisinesOf(meals.value ?? []));
 </script>

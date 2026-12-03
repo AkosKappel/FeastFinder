@@ -90,7 +90,7 @@ useHead({ title: "What's in my fridge?" });
 // Result cards sit under the h2 result headings.
 provideCardHeading('h3');
 
-const { data: meals, pending, error, refresh } = useAsyncData('meal-index', () => loadMealIndex());
+const { data: meals, pending, error, refresh } = useMealIndex();
 const ingredientNames = computed(() => ingredientNamesOf(meals.value ?? []));
 
 // Types are a nice extra: the picker works without them if the list fails to load.

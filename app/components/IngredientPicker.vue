@@ -86,7 +86,7 @@ const onInput = () => {
 const move = (step: number) => {
   if (!matches.value.length) return;
   open.value = true;
-  activeIndex.value = (activeIndex.value + step + matches.value.length) % matches.value.length;
+  activeIndex.value = stepIndex(activeIndex.value, step, matches.value.length);
 };
 
 const close = () => {

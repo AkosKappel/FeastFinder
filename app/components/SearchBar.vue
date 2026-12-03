@@ -98,7 +98,6 @@
 
 <script setup lang="ts">
 import { Mic, Search, TextSearch, X } from '@lucide/vue';
-import type { MealIndexEntry } from '@/utils/mealIndex';
 
 const emit = defineEmits<{ search: [query: string] }>();
 
@@ -128,15 +127,11 @@ const typed = refDebounced(input, 150);
 onClickOutside(form, () => close());
 
 // Suggestions come from the meal index, loaded on first focus so pages that never search skip it.
-const meals = shallowRef<MealIndexEntry[]>([]);
+const { meals, load: loadMeals } = useLazyMealIndex();
 const ingredientNames = computed(() => ingredientNamesOf(meals.value));
 const onFocus = () => {
   open.value = true;
-  if (!meals.value.length)
-    loadMealIndex().then(
-      index => (meals.value = index),
-      () => {},
-    );
+  loadMeals();
 };
 
 const suggestions = computed(() => [
@@ -164,8 +159,7 @@ const close = () => {
 const move = (step: number) => {
   if (!suggestions.value.length) return;
   open.value = true;
-  const count = suggestions.value.length;
-  activeIndex.value = (activeIndex.value + step + count) % count;
+  activeIndex.value = stepIndex(activeIndex.value, step, suggestions.value.length);
 };
 
 const go = (suggestion: { to: string }) => {

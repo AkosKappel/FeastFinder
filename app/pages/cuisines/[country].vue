@@ -28,7 +28,7 @@ const country = computed(() => route.params.country as string);
 useHead({ title: () => `${country.value} cuisine` });
 useSeoMeta({ description: () => `Recipes from ${country.value}, with ingredients and step-by-step instructions.` });
 
-const { data: meals, pending, error, refresh } = useAsyncData('meal-index', () => loadMealIndex());
+const { data: meals, pending, error, refresh } = useMealIndex();
 const countryMeals = computed(() => (meals.value ?? []).filter(meal => meal.strCountry === country.value));
 const countryCode = computed(() => countryMeals.value[0]?.countryCode ?? null);
 </script>

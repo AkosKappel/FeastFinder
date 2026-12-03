@@ -104,12 +104,7 @@ const actions = [
 
 // Picks come from the meal index the site ships with: one cached request instead of four uncached
 // random.php calls, and never a duplicate.
-const {
-  data: mealIndex,
-  pending: mealsPending,
-  error: mealsError,
-  refresh: refreshMeals,
-} = useAsyncData('meal-index', () => loadMealIndex());
+const { data: mealIndex, pending: mealsPending, error: mealsError, refresh: refreshMeals } = useMealIndex();
 const meals = computed(() => (mealIndex.value ? pickRandom(mealIndex.value, 4) : null));
 
 // A taste of the visitor's country, from the browser language (no permission prompt). Hidden when

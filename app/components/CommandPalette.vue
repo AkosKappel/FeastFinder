@@ -70,7 +70,6 @@
 
 <script setup lang="ts">
 import { Search } from '@lucide/vue';
-import type { MealIndexEntry } from '@/utils/mealIndex';
 
 const open = useCommandPalette();
 const router = useRouter();
@@ -79,7 +78,7 @@ const query = ref('');
 const activeIndex = ref(-1);
 
 const pages = [...exploreLinks, aboutLink];
-const meals = shallowRef<MealIndexEntry[]>([]);
+const { meals, load: loadMeals } = useLazyMealIndex();
 const options = computed(() => commandPaletteOptions(pages, meals.value, query.value));
 watch(options, () => (activeIndex.value = options.value.length ? 0 : -1), { immediate: true });
 
@@ -105,11 +104,7 @@ watch(open, isOpen => {
   activeIndex.value = 0;
   dialog.value?.showModal();
   // The meal index is shared with the header search, so it loads at most once per visit.
-  if (!meals.value.length)
-    loadMealIndex().then(
-      index => (meals.value = index),
-      () => {},
-    );
+  loadMeals();
 });
 
 const openActive = () => {

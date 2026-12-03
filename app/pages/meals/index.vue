@@ -25,7 +25,7 @@ const currentPage = usePageParam();
 const title = computed(() => (query.value ? `Results for "${query.value}"` : 'Meals'));
 useHead({ title });
 
-const { data: meals, pending, error, refresh } = useAsyncData('meal-index', () => loadMealIndex());
+const { data: meals, pending, error, refresh } = useMealIndex();
 
 const availableLetters = computed(() => (meals.value ? firstLetters(meals.value.map(meal => meal.strMeal)) : null));
 const results = computed(() => searchMealIndex(meals.value ?? [], { query: query.value, letter: letter.value }));

@@ -42,15 +42,6 @@ describe('fetchMealDb', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
-
-  it('skips the cache when asked', async () => {
-    fetchMock.mockResolvedValue({ meals: [] });
-
-    await fetchMealDb('random.php', { cached: false });
-    await fetchMealDb('random.php', { cached: false });
-
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
 });
 
 describe('mealDb', () => {
@@ -65,16 +56,5 @@ describe('mealDb', () => {
     fetchMock.mockResolvedValue({ meals: null });
 
     await expect(mealDb.getMeal('0')).resolves.toBeNull();
-  });
-
-  it('removes duplicate random meals', async () => {
-    fetchMock
-      .mockResolvedValueOnce({ meals: [{ idMeal: '1' }] })
-      .mockResolvedValueOnce({ meals: [{ idMeal: '1' }] })
-      .mockResolvedValueOnce({ meals: [{ idMeal: '2' }] });
-
-    const meals = await mealDb.getRandomMeals(3);
-
-    expect(meals.map(meal => meal.idMeal)).toEqual(['1', '2']);
   });
 });

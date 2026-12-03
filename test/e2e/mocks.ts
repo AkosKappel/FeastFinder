@@ -78,7 +78,6 @@ const PNG = Buffer.from(
 /** Mocks TheMealDB, its images and the meal index. `failures` makes the first N API calls fail. */
 export const mockApi = async (page: Page, { failures = 0 } = {}) => {
   let failuresLeft = failures;
-  let randomCall = 0;
 
   await page.route('https://www.themealdb.com/api/**', route => {
     if (failuresLeft-- > 0) return route.abort('failed');
@@ -89,8 +88,6 @@ export const mockApi = async (page: Page, { failures = 0 } = {}) => {
     const meals = (list: unknown[] | null) => route.fulfill({ json: { meals: list } });
 
     switch (endpoint) {
-      case 'random.php':
-        return meals([[teriyaki, pasta, curry][randomCall++ % 3]]);
       case 'lookup.php':
         return meals([teriyaki, pasta, curry].filter(meal => meal.idMeal === param('i')));
       case 'categories.php':

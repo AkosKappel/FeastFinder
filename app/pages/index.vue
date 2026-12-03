@@ -102,16 +102,18 @@ const actions = [
   { to: '/cuisines', label: 'Cuisines', icon: Globe },
 ];
 
+// Picks come from the meal index the site ships with: one cached request instead of four uncached
+// random.php calls, and never a duplicate.
 const {
-  data: meals,
+  data: mealIndex,
   pending: mealsPending,
   error: mealsError,
   refresh: refreshMeals,
-} = useAsyncData('home-meals', () => mealDb.getRandomMeals(4));
+} = useAsyncData('meal-index', () => loadMealIndex());
+const meals = computed(() => (mealIndex.value ? pickRandom(mealIndex.value, 4) : null));
 
 // A taste of the visitor's country, from the browser language (no permission prompt). Hidden when
-// the region has no meals or the meal index fails: it is an extra.
-const { data: mealIndex } = useAsyncData('meal-index', () => loadMealIndex());
+// the region has no meals: it is an extra.
 const localMeals = computed(() => pickRandom(mealsFromLocale(mealIndex.value ?? [], navigator.language), 4));
 
 const {

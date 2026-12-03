@@ -12,8 +12,8 @@ const error = ref(false);
 const pickMeal = async () => {
   error.value = false;
   try {
-    const [meal] = await mealDb.getRandomMeals(1);
-    if (!meal) throw new Error('No random meal returned');
+    const [meal] = pickRandom(await loadMealIndex(), 1);
+    if (!meal) throw new Error('The meal index is empty');
     await navigateTo(`/meals/${meal.idMeal}`, { replace: true });
   } catch {
     error.value = true;

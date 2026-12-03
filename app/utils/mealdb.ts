@@ -11,19 +11,17 @@ const cache = new Map<string, { expiresAt: number; response: Promise<unknown> }>
 
 export const clearMealDbCache = () => cache.clear();
 
-export const fetchMealDb = <T>(path: string, { cached = true } = {}): Promise<T> => {
+export const fetchMealDb = <T>(path: string): Promise<T> => {
   const now = Date.now();
   const hit = cache.get(path);
-  if (cached && hit && hit.expiresAt > now) {
+  if (hit && hit.expiresAt > now) {
     return hit.response as Promise<T>;
   }
 
   const response = $fetch<T>(path, { baseURL: API_BASE_URL });
-  if (cached) {
-    cache.set(path, { expiresAt: now + CACHE_TTL_MS, response });
-    // Never keep a failure: the next call (e.g. "Try again") must hit the API.
-    response.catch(() => cache.delete(path));
-  }
+  cache.set(path, { expiresAt: now + CACHE_TTL_MS, response });
+  // Never keep a failure: the next call (e.g. "Try again") must hit the API.
+  response.catch(() => cache.delete(path));
   return response;
 };
 
@@ -40,14 +38,6 @@ export const mealDb = {
   async getMeal(id: string) {
     const { meals } = await fetchMealDb<MealsResponse<Meal>>(`lookup.php?i=${encodeURIComponent(id)}`);
     return meals?.[0] ?? null;
-  },
-
-  async getRandomMeals(count: number) {
-    const responses = await Promise.all(
-      Array.from({ length: count }, () => fetchMealDb<MealsResponse<Meal>>('random.php', { cached: false })),
-    );
-    const meals = responses.flatMap(response => response.meals ?? []);
-    return meals.filter((meal, index) => meals.findIndex(other => other.idMeal === meal.idMeal) === index);
   },
 
   async getCategories() {

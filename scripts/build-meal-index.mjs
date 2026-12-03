@@ -62,7 +62,6 @@ const index = [...meals.values()]
       strMeal: meal.strMeal.trim(),
       strMealThumb: meal.strMealThumb,
       strCategory: meal.strCategory,
-      strArea: meal.strArea,
       strCountry: country,
       countryCode,
       ingredients,

@@ -47,11 +47,11 @@ describe('getIngredientsFromMeal', () => {
 
 describe('formatMealTags', () => {
   it('lowercases, trims and drops empty tags', () => {
-    expect(formatMealTags({ strTags: 'Meat, Casserole,,' })).toBe('meat, casserole');
+    expect(formatMealTags({ strTags: 'Meat, Casserole,,' })).toEqual(['meat', 'casserole']);
   });
 
-  it('returns an empty string without tags', () => {
-    expect(formatMealTags({ strTags: null })).toBe('');
+  it('returns no tags without tags', () => {
+    expect(formatMealTags({ strTags: null })).toEqual([]);
   });
 });
 

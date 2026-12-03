@@ -110,11 +110,9 @@ const selected = computed({
   set: names => (withParam.value = names.join(',')),
 });
 
-const suggestions = computed(() =>
-  popularIngredients(meals.value ?? [], 14)
-    .filter(name => !selected.value.includes(name))
-    .slice(0, 10),
-);
+// Counted once per load; picking an ingredient only filters this short list.
+const popular = computed(() => popularIngredients(meals.value ?? [], 14));
+const suggestions = computed(() => popular.value.filter(name => !selected.value.includes(name)).slice(0, 10));
 
 const unknown = ref('');
 

@@ -151,7 +151,7 @@ const tagClass = 'inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 p
 
 const ingredients = computed(() => getIngredientsFromMeal(props.meal));
 const steps = computed(() => splitInstructions(props.meal.strInstructions));
-const tags = computed(() => formatMealTags(props.meal).split(', ').filter(Boolean));
+const tags = computed(() => formatMealTags(props.meal));
 const videoId = computed(() => youtubeVideoId(props.meal.strYoutube));
 
 const readAloud = useReadAloud(steps);

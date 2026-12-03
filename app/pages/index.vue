@@ -42,6 +42,7 @@
                 alt=""
                 width="350"
                 height="350"
+                loading="lazy"
                 class="aspect-square w-full rounded-2xl object-cover shadow-2xl ring-4 ring-bay-900"
               />
             </nuxt-link>

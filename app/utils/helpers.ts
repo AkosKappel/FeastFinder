@@ -5,14 +5,11 @@ export interface MealIngredient {
   measure: string;
 }
 
-export const formatMealTags = (meal: Pick<Meal, 'strTags'>) => {
-  if (!meal.strTags) return '';
-  return meal.strTags
+export const formatMealTags = (meal: Pick<Meal, 'strTags'>) =>
+  (meal.strTags ?? '')
     .split(',')
     .map(tag => tag.trim().toLowerCase())
-    .filter(tag => tag)
-    .join(', ');
-};
+    .filter(tag => tag);
 
 // The API stores ingredients in the numbered fields strIngredient1..20 and strMeasure1..20.
 export const getIngredientsFromMeal = (meal: Meal) => {

@@ -55,7 +55,6 @@ const indexEntry = (meal: typeof teriyaki, code: string, mealIngredients: string
   strMeal: meal.strMeal,
   strMealThumb: meal.strMealThumb,
   strCategory: meal.strCategory,
-  strArea: meal.strArea,
   strCountry: meal.strCountry,
   countryCode: code,
   ingredients: mealIngredients,

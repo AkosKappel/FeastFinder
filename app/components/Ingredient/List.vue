@@ -97,19 +97,22 @@ const availableLetters = computed(() =>
   firstLetters((props.ingredients ?? []).map(ingredient => ingredient.strIngredient)),
 );
 
+// Sorted once per load, not on every keystroke in the filter.
+const sortedIngredients = computed(() =>
+  [...(props.ingredients ?? [])].sort((a, b) => a.strIngredient.localeCompare(b.strIngredient)),
+);
+
 const filteredIngredients = computed(() => {
   const searchTerm = filter.value.trim().toLowerCase();
 
-  return (props.ingredients ?? [])
-    .filter(ingredient => {
-      const name = ingredient.strIngredient.toLowerCase();
-      return (
-        (!activeLetter.value || name.startsWith(activeLetter.value)) &&
-        (!activeType.value || ingredient.strType === activeType.value) &&
-        name.includes(searchTerm)
-      );
-    })
-    .sort((a, b) => a.strIngredient.localeCompare(b.strIngredient));
+  return sortedIngredients.value.filter(ingredient => {
+    const name = ingredient.strIngredient.toLowerCase();
+    return (
+      (!activeLetter.value || name.startsWith(activeLetter.value)) &&
+      (!activeType.value || ingredient.strType === activeType.value) &&
+      name.includes(searchTerm)
+    );
+  });
 });
 
 const totalPages = computed(() => Math.max(1, Math.ceil(filteredIngredients.value.length / ITEMS_PER_PAGE)));

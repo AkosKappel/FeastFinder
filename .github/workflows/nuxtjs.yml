@@ -1,5 +1,5 @@
 # https://nuxt.com/deploy/github-pages
-name: Deploy to GitHub Pages
+name: Test and deploy
 
 on:
   workflow_dispatch:
@@ -9,15 +9,17 @@ on:
   push:
     branches:
       - main
+  pull_request:
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Let a running deployment finish, but skip superseded queued runs.
+# Let a running deployment finish, but skip superseded queued runs. Pull requests queue apart
+# from main, so their checks never hold up a deployment.
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
 
 jobs:
@@ -87,6 +89,7 @@ jobs:
           path: lighthouse-report/
 
   deploy:
+    if: ${{ github.event_name != 'pull_request' }}
     needs: [e2e, lighthouse]
     runs-on: ubuntu-latest
     environment:

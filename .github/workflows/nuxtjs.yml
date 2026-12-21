@@ -13,18 +13,18 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Let a running deployment finish, but skip superseded queued runs. Pull requests queue apart
-# from main, so their checks never hold up a deployment.
+# A new push to a pull request cancels its older run. Pull requests queue apart from main, so
+# their checks never hold up a deployment; on main a running deployment finishes, and
+# superseded queued runs are skipped.
 concurrency:
   group: pages-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -49,6 +49,7 @@ jobs:
   e2e:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -69,6 +70,7 @@ jobs:
   lighthouse:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -92,8 +94,12 @@ jobs:
     if: ${{ github.event_name != 'pull_request' }}
     needs: [e2e, lighthouse]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
-      name: github_pages
+      name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages

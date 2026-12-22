@@ -20,6 +20,7 @@ describe('findDurations', () => {
     expect(findDurations('Stir for a minute')[0]?.seconds).toBe(60);
     expect(findDurations('Roast for 1 1/2 hours')[0]?.seconds).toBe(5400);
     expect(findDurations('Roast for 1½ hours')[0]?.seconds).toBe(5400);
+    expect(findDurations('Rest for ½ hour')).toEqual([{ label: '½ hour', seconds: 1800 }]);
     expect(findDurations('Chill for 2.5 hrs')[0]?.seconds).toBe(9000);
     expect(findDurations('Fry for ten minutes')[0]?.seconds).toBe(600);
   });

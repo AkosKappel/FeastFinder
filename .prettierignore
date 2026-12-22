@@ -3,4 +3,5 @@
 node_modules
 pnpm-lock.yaml
 screenshots
+data
 public

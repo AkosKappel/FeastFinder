@@ -89,7 +89,7 @@ self.addEventListener('fetch', event => {
   } else if (url.origin === self.location.origin && url.pathname.startsWith(`${BASE}assets/`)) {
     event.respondWith(cacheFirst(request, event, ASSETS, 100));
   } else if (
-    url.pathname.endsWith('/data/meals.json') ||
+    (url.origin === self.location.origin && url.pathname.startsWith(`${BASE}data/`)) ||
     (url.hostname === 'www.themealdb.com' && url.pathname.startsWith('/api/'))
   ) {
     event.respondWith(staleWhileRevalidate(request, event));

@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "data:update": "node scripts/build-meal-index.mjs",
+    "data:save": "node scripts/build-meal-index.mjs --save",
     "predev": "node scripts/build-meal-index.mjs --if-missing",
     "pregenerate": "pnpm data:update",
     "test:e2e": "playwright test",

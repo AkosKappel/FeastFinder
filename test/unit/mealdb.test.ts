@@ -3,8 +3,20 @@ import { clearMealDbCache, fetchMealDb, mealDb } from '../../app/utils/mealdb';
 
 const fetchMock = vi.fn();
 
+/** API requests get `api`, requests for files of the site come from `files`. */
+const answer = (api: unknown, files: Record<string, unknown> = {}) =>
+  fetchMock.mockImplementation(async (path: string) => {
+    if (!path.startsWith('/')) {
+      if (api instanceof Error) throw api;
+      return api;
+    }
+    if (!(path in files)) throw new Error('404');
+    return files[path];
+  });
+
 beforeEach(() => {
   vi.stubGlobal('$fetch', fetchMock);
+  vi.stubGlobal('useRuntimeConfig', () => ({ app: { baseURL: '/' } }));
   clearMealDbCache();
 });
 
@@ -46,15 +58,45 @@ describe('fetchMealDb', () => {
 
 describe('mealDb', () => {
   it('encodes the filter value and returns an empty list when nothing matches', async () => {
-    fetchMock.mockResolvedValue({ meals: null });
+    answer({ meals: null });
 
     await expect(mealDb.mealsByIngredient('mac & cheese')).resolves.toEqual([]);
     expect(fetchMock).toHaveBeenCalledWith('filter.php?i=mac%20%26%20cheese', expect.anything());
   });
 
   it('returns null for an unknown meal', async () => {
-    fetchMock.mockResolvedValue({ meals: null });
+    answer({ meals: null });
 
     await expect(mealDb.getMeal('0')).resolves.toBeNull();
+  });
+});
+
+describe('saved copy', () => {
+  it('replaces an API that fails', async () => {
+    answer(new Error('offline'), {
+      '/data/saved/meals/52772.json': { idMeal: '52772' },
+      '/data/saved/categories.json': [{ strCategory: 'Beef' }],
+      '/data/meals.json': {
+        meals: [
+          { idMeal: '1', strCategory: 'Beef', ingredients: ['eggs'] },
+          { idMeal: '2', strCategory: 'Pork', ingredients: ['rice'] },
+        ],
+      },
+    });
+
+    await expect(mealDb.getMeal('52772')).resolves.toEqual({ idMeal: '52772' });
+    await expect(mealDb.getCategories()).resolves.toHaveLength(1);
+    await expect(mealDb.mealsByCategory('Pork')).resolves.toMatchObject([{ idMeal: '2' }]);
+    await expect(mealDb.mealsByIngredient('Egg')).resolves.toMatchObject([{ idMeal: '1' }]);
+  });
+
+  it('replaces an API that answers with something else, such as a parked page', async () => {
+    answer('<html>For sale</html>', { '/data/saved/meals/52772.json': { idMeal: '52772' } });
+    await expect(mealDb.getMeal('52772')).resolves.toEqual({ idMeal: '52772' });
+  });
+
+  it('keeps the API error when there is no copy', async () => {
+    answer(new Error('offline'));
+    await expect(mealDb.getMeal('52772')).rejects.toThrow('offline');
   });
 });

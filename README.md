@@ -54,6 +54,7 @@ Feast Finder is a web application for finding recipes by meal name, ingredient, 
 ## How it works
 
 - **Data:** API responses are cached in memory for 30 minutes and identical requests are merged, so browsing back and forth does not call the API again. At build time a script also collects every meal into a small index (`public/data/meals.json`, about 50 kB compressed). Browsing by letter or country, searching and the fridge run on this index, because the free API cannot filter by several ingredients and many meals have no area set.
+- **When TheMealDB is down:** a full copy of the recipes, categories and ingredients is committed in `data/recipes.json`. The build uses it when the API does not answer, and every build ships the recipes with the site (`public/data/saved/`), so pages fall back to them when a live request fails. Photos still come from TheMealDB. `pnpm data:save` refreshes the committed copy.
 - **Offline:** a small service worker (`public/sw.js`) keeps the app shell, built assets, recipe data and images, so pages you have visited open without a connection.
 - **Hosting:** GitHub Pages serves static files only. Every meal, category and cuisine gets a prerendered copy of the app shell, so their links return 200 and can be indexed; other paths load the app from `404.html`.
 - **SEO:** canonical URLs, page descriptions, `Recipe` structured data on meal pages, a sitemap built with the meal index, and a link preview image.
@@ -78,6 +79,7 @@ pnpm dev
 | `pnpm format`      | Format the code with Prettier (`format:check` only checks)           |
 | `pnpm generate`    | Build the meal index, the sitemap and the static site into `.output` |
 | `pnpm data:update` | Rebuild the meal index and the sitemap                               |
+| `pnpm data:save`   | The same, and refresh the committed recipe copy                      |
 
 ## Testing
 
@@ -93,7 +95,7 @@ pnpm test:e2e
 
 ## Deployment
 
-Every push to `main`, every pull request and a weekly schedule run [the workflow](.github/workflows/nuxtjs.yml); pull requests run all checks but never deploy. The build job runs the format check, lint, type check and unit tests, then `nuxt generate` (`github_pages` preset). End-to-end tests and the Lighthouse budget then run in parallel on that same generated site, and it deploys to GitHub Pages only when both pass. The weekly run refreshes the meal index with new recipes.
+Every push to `main`, every pull request and a weekly schedule run [the workflow](.github/workflows/nuxtjs.yml); pull requests run all checks but never deploy. The build job runs the format check, lint, type check and unit tests, then `nuxt generate` (`github_pages` preset). End-to-end tests and the Lighthouse budget then run in parallel on that same generated site, and it deploys to GitHub Pages only when both pass. The weekly run refreshes the meal index and the recipes shipped with the site; the committed copy changes only with `pnpm data:save`.
 
 ## Credits
 

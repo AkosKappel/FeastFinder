@@ -163,6 +163,17 @@ test('favourites are saved and listed', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Teriyaki Chicken Casserole' })).toBeVisible();
 });
 
+test('recipes and lists come from the saved copy when the API is down', async ({ page }) => {
+  await mockApi(page, { failures: Infinity, saved: true });
+  await page.goto('meals/52772');
+  await expect(page.getByRole('heading', { level: 1, name: 'Teriyaki Chicken Casserole' })).toBeVisible();
+  await expect(page.getByText('Combine soy sauce and water.')).toBeVisible();
+  await page.goto('categories/Chicken');
+  await expect(page.getByRole('link', { name: /Green Curry/ })).toBeVisible();
+  await page.goto('categories');
+  await expect(page.getByRole('link', { name: /Pasta/ }).first()).toBeVisible();
+});
+
 test('a failed request shows an error that can be retried', async ({ page }) => {
   await page.unrouteAll();
   // $fetch retries a failed GET once, so two failures are needed to reach the error state.

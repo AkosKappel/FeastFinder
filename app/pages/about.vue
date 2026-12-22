@@ -202,7 +202,7 @@ const features = [
 
 const howItWorks = [
   'A static single-page app built with Nuxt and hosted on GitHub Pages.',
-  'Recipe data is loaded in your browser from TheMealDB and cached for 30 minutes, so browsing back and forth is instant.',
+  'Recipe data is loaded in your browser from TheMealDB and cached for 30 minutes, so browsing back and forth is instant. If TheMealDB does not answer, the site uses its own saved copy of the recipes.',
   'No accounts and no tracking. Favourites, the meal plan, the shopping list, units and theme are stored only in this browser, so clearing its site data removes them.',
   'Every change is linted, type-checked, tested in a real browser and deployed automatically by GitHub Actions.',
 ];

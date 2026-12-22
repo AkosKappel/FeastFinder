@@ -74,8 +74,11 @@ const PNG = Buffer.from(
   'base64',
 );
 
-/** Mocks TheMealDB, its images and the meal index. `failures` makes the first N API calls fail. */
-export const mockApi = async (page: Page, { failures = 0 } = {}) => {
+/**
+ * Mocks TheMealDB, its images and the meal index. `failures` makes the first N API calls fail, and
+ * `saved` serves the copy the app falls back to.
+ */
+export const mockApi = async (page: Page, { failures = 0, saved = false } = {}) => {
   let failuresLeft = failures;
 
   await page.route('https://www.themealdb.com/api/**', route => {
@@ -105,4 +108,13 @@ export const mockApi = async (page: Page, { failures = 0 } = {}) => {
   );
   await page.route('https://www.youtube-nocookie.com/**', route => route.abort());
   await page.route('**/data/meals.json', route => route.fulfill({ json: mealIndex }));
+  await page.route('**/data/saved/**', route => {
+    const file = new URL(route.request().url()).pathname.split('/data/saved/')[1] ?? '';
+    const files: Record<string, unknown> = {
+      'categories.json': categories,
+      'ingredients.json': ingredients,
+      [`meals/${teriyaki.idMeal}.json`]: teriyaki,
+    };
+    return saved && file in files ? route.fulfill({ json: files[file] }) : route.fulfill({ status: 404 });
+  });
 };

@@ -42,7 +42,9 @@ const networkFirstPage = async (request, event) => {
     const response = await fetch(request);
     // Every page is the same app shell; GitHub Pages sends deep links with status 404, so store the
     // body as a plain 200. Keeping the latest shell keeps it in step with the assets in the cache.
-    if (response.ok || response.status === 404) {
+    // Files opened directly, such as the sitemap, are not the shell.
+    const isPage = response.headers.get('content-type')?.includes('text/html');
+    if (isPage && (response.ok || response.status === 404)) {
       const copy = response.clone();
       event.waitUntil(
         copy

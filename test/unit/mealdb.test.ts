@@ -69,6 +69,12 @@ describe('mealDb', () => {
 
     await expect(mealDb.getMeal('0')).resolves.toBeNull();
   });
+
+  it('returns null when the API answers with a text for an invalid ID', async () => {
+    answer({ meals: 'Invalid ID' });
+
+    await expect(mealDb.getMeal('abc')).resolves.toBeNull();
+  });
 });
 
 describe('saved copy', () => {

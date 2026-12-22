@@ -40,7 +40,8 @@ const liveOrSaved = async <T>(live: () => Promise<T[] | null | undefined>, saved
   let failure: unknown;
   try {
     const items = await live();
-    if (items?.length) return items;
+    // For an invalid ID the API answers with a text instead of a list.
+    if (Array.isArray(items) && items.length) return items;
   } catch (error) {
     failure = error;
   }

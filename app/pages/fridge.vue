@@ -3,7 +3,8 @@
     <section class="my-8" :aria-busy="pending">
       <h1 class="text-4xl font-bold">What's in my fridge?</h1>
       <p class="mt-2 max-w-2xl text-lg text-gray-700">
-        Add what you have at home. You get meals that use all of it, and meals that need just one more thing.
+        Add what you have at home. Meals are sorted by how much of the recipe you already have, with what is still
+        missing.
       </p>
 
       <ErrorMessage v-if="error" @retry="refresh()" />
@@ -61,16 +62,23 @@
 
         <CardGridSkeleton v-if="pending" :count="4" class="mt-10" />
         <template v-else-if="selected.length">
-          <h2 class="mb-4 mt-10 text-2xl font-semibold" aria-live="polite">
-            {{ countLabel(matches.complete.length, 'meal') }} with everything
-          </h2>
-          <MealGrid :meals="matches.complete" empty-message="No meal uses all of these. Remove one to see more." />
-          <template v-if="matches.missingOne.length">
-            <h2 class="mb-4 mt-10 text-2xl font-semibold">
-              {{ countLabel(matches.missingOne.length, 'meal') }} one ingredient short
-            </h2>
-            <MealGrid :meals="matches.missingOne" />
-          </template>
+          <label class="mt-6 inline-flex cursor-pointer items-center gap-2 text-gray-700">
+            <input v-model="staples" type="checkbox" class="h-5 w-5 accent-orange-700" />
+            I have salt, pepper, water and oil
+          </label>
+          <div class="mb-4 mt-6">
+            <h2 class="text-2xl font-semibold" aria-live="polite">{{ countLabel(matches.length, 'matching meal') }}</h2>
+            <p class="text-gray-600">Meals you have the most ingredients for come first.</p>
+          </div>
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <MealCard v-for="{ meal, have, missing } in pageOfMatches" :key="meal.idMeal" :meal="meal">
+              <p class="mt-2 text-sm font-semibold text-accent">
+                {{ missing.length ? `You have ${have} of ${meal.ingredients.length}` : 'You have everything' }}
+              </p>
+              <p v-if="missing.length" class="text-sm text-gray-600">Missing: {{ describeMissing(missing) }}</p>
+            </MealCard>
+          </div>
+          <Pagination v-model="page" :total-pages="totalPages" label="Meal pages" />
         </template>
         <EmptyState
           v-else
@@ -104,15 +112,20 @@ const ingredientTypes = computed(() =>
 );
 
 // Kept in the URL (?with=chicken,garlic) so a fridge can be bookmarked or shared.
-const withParam = useQueryParam('with');
+const withParam = useQueryParam('with', { resets: ['page'] });
 const selected = computed({
   get: () => withParam.value.split(',').filter(Boolean),
   set: names => (withParam.value = names.join(',')),
 });
 
 // Counted once per load; picking an ingredient only filters this short list.
-const popular = computed(() => popularIngredients(meals.value ?? [], 14));
-const suggestions = computed(() => popular.value.filter(name => !selected.value.includes(name)).slice(0, 10));
+const popular = computed(() => popularIngredients(meals.value ?? [], 30));
+const suggestions = computed(() => {
+  const chosen = new Set(selected.value.map(ingredientKey));
+  return popular.value
+    .filter(name => !chosen.has(ingredientKey(name)) && !(staples.value && isStaple(name)))
+    .slice(0, 10);
+});
 
 const unknown = ref('');
 
@@ -123,5 +136,27 @@ const add = (name: string) => {
 
 const remove = (name: string) => (selected.value = selected.value.filter(selectedName => selectedName !== name));
 
-const matches = computed(() => matchIngredients(meals.value ?? [], selected.value));
+// On by default, so only switching it off shows in the URL.
+const staplesParam = useQueryParam('staples', { resets: ['page'] });
+const staples = computed({
+  get: () => staplesParam.value !== 'no',
+  set: on => (staplesParam.value = on ? '' : 'no'),
+});
+
+const matches = computed(() => matchIngredients(meals.value ?? [], selected.value, { staples: staples.value }));
+
+const PAGE_SIZE = 24;
+const MISSING_SHOWN = 4;
+const pageParam = usePageParam();
+const totalPages = computed(() => Math.max(1, Math.ceil(matches.value.length / PAGE_SIZE)));
+const page = computed({
+  get: () => Math.min(pageParam.value, totalPages.value),
+  set: value => (pageParam.value = value),
+});
+const pageOfMatches = computed(() => matches.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE));
+
+const describeMissing = (missing: string[]) => {
+  const shown = missing.slice(0, MISSING_SHOWN).join(', ');
+  return missing.length > MISSING_SHOWN ? `${shown} and ${missing.length - MISSING_SHOWN} more` : shown;
+};
 </script>

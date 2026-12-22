@@ -1,4 +1,5 @@
 import type { MealPreview } from '@/types/Meal';
+import { ingredientKey, isStaple } from './ingredients';
 
 export interface MealIndexEntry extends MealPreview {
   strCountry: string | null;
@@ -44,19 +45,30 @@ export const searchMealIndex = (meals: MealIndexEntry[], { query = '', letter = 
   });
 };
 
-// Meals using every selected ingredient, and (with two or more selected) meals missing just one.
-export const matchIngredients = (meals: MealIndexEntry[], ingredients: string[]) => {
-  const wanted = ingredients.map(ingredient => ingredient.toLowerCase());
-  const complete: MealIndexEntry[] = [];
-  const missingOne: MealIndexEntry[] = [];
-  if (!wanted.length) return { complete, missingOne };
+export interface FridgeMatch {
+  meal: MealIndexEntry;
+  /** Ingredients of the meal that are at home, staples included. */
+  have: number;
+  /** What still has to be bought. */
+  missing: string[];
+}
+
+/**
+ * Meals that use at least one of the ingredients at home, those with the largest share of their own
+ * ingredients at home first. With `staples`, salt, pepper, water and oil count as always at home.
+ */
+export const matchIngredients = (meals: MealIndexEntry[], atHome: string[], { staples = true } = {}) => {
+  const home = new Set(atHome.map(ingredientKey));
+  const matches: FridgeMatch[] = [];
 
   for (const meal of meals) {
-    const missing = wanted.filter(ingredient => !meal.ingredients.includes(ingredient)).length;
-    if (missing === 0) complete.push(meal);
-    else if (missing === 1 && wanted.length > 1) missingOne.push(meal);
+    if (!meal.ingredients.some(name => home.has(ingredientKey(name)))) continue;
+    const missing = meal.ingredients.filter(name => !home.has(ingredientKey(name)) && !(staples && isStaple(name)));
+    matches.push({ meal, have: meal.ingredients.length - missing.length, missing });
   }
-  return { complete, missingOne };
+
+  const share = (match: FridgeMatch) => match.have / match.meal.ingredients.length;
+  return matches.sort((a, b) => share(b) - share(a) || a.missing.length - b.missing.length);
 };
 
 export const ingredientNamesOf = (meals: MealIndexEntry[]) =>
@@ -65,13 +77,19 @@ export const ingredientNamesOf = (meals: MealIndexEntry[]) =>
 export const flagUrl = (countryCode: string) =>
   `https://www.themealdb.com/images/icons/flags/big/64/${countryCode}.png`;
 
+// "egg" and "eggs" count as one, under the spelling seen first.
 export const popularIngredients = (meals: MealIndexEntry[], count: number) => {
-  const uses = new Map<string, number>();
-  for (const meal of meals) for (const name of meal.ingredients) uses.set(name, (uses.get(name) ?? 0) + 1);
-  return [...uses.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  const uses = new Map<string, { name: string; count: number }>();
+  for (const name of meals.flatMap(meal => meal.ingredients)) {
+    const key = ingredientKey(name);
+    const entry = uses.get(key);
+    if (entry) entry.count++;
+    else uses.set(key, { name, count: 1 });
+  }
+  return [...uses.values()]
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
     .slice(0, count)
-    .map(([name]) => name);
+    .map(({ name }) => name);
 };
 
 // Items whose name starts with the query come first, then items that contain it anywhere.

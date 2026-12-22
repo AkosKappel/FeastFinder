@@ -48,17 +48,25 @@ describe('searchMealIndex', () => {
 });
 
 describe('matchIngredients', () => {
-  const names = (list: MealIndexEntry[]) => list.map(m => m.strMeal);
+  const summary = (atHome: string[], options?: { staples?: boolean }) =>
+    matchIngredients(meals, atHome, options).map(({ meal, have, missing }) => [meal.strMeal, have, missing]);
 
-  it('splits meals into complete matches and meals missing one ingredient', () => {
-    const { complete, missingOne } = matchIngredients(meals, ['Tomato', 'garlic', 'bread']);
-    expect(names(complete)).toEqual(['Bruschetta']);
-    expect(names(missingOne)).toEqual(['Arrabiata']);
+  it('ranks meals by the share of their own ingredients at home and names what is missing', () => {
+    expect(summary(['Tomatoes', 'garlic', 'bread'])).toEqual([
+      ['Bruschetta', 3, []],
+      ['Arrabiata', 2, ['penne']],
+    ]);
   });
 
-  it('has no near matches for a single ingredient and nothing without a selection', () => {
-    expect(matchIngredients(meals, ['tomato']).missingOne).toEqual([]);
-    expect(matchIngredients(meals, [])).toEqual({ complete: [], missingOne: [] });
+  it('counts staples as at home unless told otherwise, but never matches on staples alone', () => {
+    const soup = [meal('Garlic Soup', null, ['garlic', 'salt', 'water'])];
+    expect(matchIngredients(soup, ['garlic'])[0]).toMatchObject({ have: 3, missing: [] });
+    expect(matchIngredients(soup, ['garlic'], { staples: false })[0]!.missing).toEqual(['salt', 'water']);
+    expect(matchIngredients(soup, ['bread'])).toEqual([]);
+  });
+
+  it('returns nothing without a selection', () => {
+    expect(summary([])).toEqual([]);
   });
 });
 
@@ -80,6 +88,11 @@ describe('ingredientNamesOf', () => {
 describe('popularIngredients', () => {
   it('orders ingredients by how many meals use them, then by name', () => {
     expect(popularIngredients(meals, 3)).toEqual(['garlic', 'tomato', 'apple']);
+  });
+
+  it('counts singular and plural spellings together', () => {
+    const eggs = [meal('Omelette', null, ['egg']), meal('Salad', null, ['cress']), meal('Cake', null, ['eggs'])];
+    expect(popularIngredients(eggs, 5)).toEqual(['egg', 'cress']);
   });
 });
 

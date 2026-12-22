@@ -196,7 +196,7 @@ test('ingredients filter by type, and the fridge picker shows each type', async 
   await expect(page.getByRole('option', { name: 'chicken Meat' })).toBeVisible();
 });
 
-test('the fridge finds meals with all chosen ingredients', async ({ page }) => {
+test('the fridge ranks meals by what is at home and shows what is missing', async ({ page }) => {
   await page.goto('fridge');
 
   const input = page.getByRole('combobox', { name: 'Add an ingredient' });
@@ -206,10 +206,22 @@ test('the fridge finds meals with all chosen ingredients', async ({ page }) => {
   }
 
   await expect(page).toHaveURL(/with=garlic%2Crice|with=garlic,rice/);
-  await expect(page.getByRole('heading', { name: '1 meal with everything' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Green Curry' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /one ingredient short/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Garlic Pasta' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '3 matching meals' })).toBeVisible();
+  const curry = page.getByRole('article').filter({ hasText: 'Green Curry' });
+  await expect(curry.getByText('You have 2 of 3')).toBeVisible();
+  await expect(curry.getByText('Missing: chicken')).toBeVisible();
+
+  // The olive oil in the pasta counts as at home until the box is unticked.
+  const pasta = page.getByRole('article').filter({ hasText: 'Garlic Pasta' });
+  await expect(pasta.getByText('Missing: pasta', { exact: true })).toBeVisible();
+  await page.getByRole('checkbox', { name: /I have salt/ }).uncheck();
+  await expect(page).toHaveURL(/staples=no/);
+  await expect(pasta.getByText('Missing: pasta, olive oil')).toBeVisible();
+
+  await input.fill('chicken');
+  await input.press('Enter');
+  await expect(page.getByRole('article').first()).toContainText('You have everything');
+  await expectNoSeriousA11yIssues(page);
 });
 
 test('cuisines list countries and open their meals', async ({ page }) => {

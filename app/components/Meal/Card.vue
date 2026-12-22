@@ -33,6 +33,7 @@
             <span class="sr-only">Cuisine:</span> {{ meal.strCountry }}
           </span>
         </p>
+        <slot />
       </div>
       <FavouriteButton :meal="meal" class="relative z-10 -mr-2 -mt-1 shrink-0" />
     </div>

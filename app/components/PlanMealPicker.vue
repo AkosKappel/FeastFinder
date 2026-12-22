@@ -1,21 +1,14 @@
 <template>
   <!-- Finds a meal for one day and slot of the planner: matches from the meal index, or favourites before typing. -->
-  <dialog
-    ref="dialog"
-    :aria-labelledby="titleId"
-    closedby="any"
-    class="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-xl bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/50"
-    @close="open = false"
-    @click.self="open = false"
-  >
+  <Modal v-model:open="open" :aria-labelledby="titleId" class="mx-auto mt-[12vh] max-w-lg overflow-hidden">
     <h2 :id="titleId" class="px-4 pt-4 text-lg font-semibold">{{ title }}</h2>
     <label class="mt-2 flex items-center gap-3 border-b border-line px-4 focus-within:border-orange-600">
       <Search class="h-5 w-5 shrink-0 text-gray-500" aria-hidden="true" />
       <span class="sr-only">Find a meal</span>
       <input
-        ref="input"
         v-model="query"
         type="search"
+        autofocus
         autocomplete="off"
         placeholder="Find a meal"
         class="w-full border-0 bg-transparent py-3 text-ink placeholder:text-gray-500 focus:outline-hidden focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -44,7 +37,7 @@
       </li>
       <li v-if="query.trim() && !results.length" class="px-3 py-2 text-gray-600">No meals for “{{ query.trim() }}”.</li>
     </ul>
-  </dialog>
+  </Modal>
 </template>
 
 <script setup lang="ts">
@@ -55,8 +48,6 @@ defineProps<{ title: string }>();
 const emit = defineEmits<{ pick: [meal: MealPreview] }>();
 const open = defineModel<boolean>('open', { required: true });
 
-const dialog = useTemplateRef<HTMLDialogElement>('dialog');
-const input = useTemplateRef<HTMLInputElement>('input');
 const titleId = useId();
 const query = ref('');
 const { favourites } = useFavourites();
@@ -67,10 +58,8 @@ const results = computed(() =>
 );
 
 watch(open, isOpen => {
-  if (!isOpen) return dialog.value?.close();
+  if (!isOpen) return;
   query.value = '';
-  dialog.value?.showModal();
-  input.value?.focus();
   loadMeals();
 });
 

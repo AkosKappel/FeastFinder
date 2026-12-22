@@ -1,16 +1,5 @@
 <template>
-  <!-- closedby gives light dismiss where supported; the click on the backdrop covers Safari.
-       cancel fires as Escape or light dismiss starts, so `open` is false before the dialog hides;
-       the close event only arrives a task later, and a quick Ctrl+K in between toggled the stale state. -->
-  <dialog
-    ref="dialog"
-    aria-label="Quick find"
-    closedby="any"
-    class="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-xl bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/50"
-    @cancel="open = false"
-    @close="open = false"
-    @click.self="open = false"
-  >
+  <Modal v-model:open="open" aria-label="Quick find" class="mx-auto mt-[12vh] max-w-lg overflow-hidden">
     <form role="search" class="border-b border-line focus-within:border-orange-600" @submit.prevent="openActive">
       <label class="flex items-center gap-3 px-4">
         <Search class="h-5 w-5 shrink-0 text-gray-500" aria-hidden="true" />
@@ -65,7 +54,7 @@
     >
       <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close
     </p>
-  </dialog>
+  </Modal>
 </template>
 
 <script setup lang="ts">
@@ -73,7 +62,6 @@ import { Search } from '@lucide/vue';
 
 const open = useCommandPalette();
 const router = useRouter();
-const dialog = useTemplateRef<HTMLDialogElement>('dialog');
 const query = ref('');
 const activeIndex = ref(-1);
 
@@ -96,13 +84,9 @@ useEventListener(document, 'keydown', event => {
 });
 
 watch(open, isOpen => {
-  if (!isOpen) {
-    dialog.value?.close();
-    return;
-  }
+  if (!isOpen) return;
   query.value = '';
   activeIndex.value = 0;
-  dialog.value?.showModal();
   // The meal index is shared with the header search, so it loads at most once per visit.
   loadMeals();
 });

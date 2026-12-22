@@ -149,6 +149,17 @@ test('category info opens in a centred dialog', async ({ page }) => {
 
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
+
+  // Focus goes back to the button, and Escape or a click outside closes it as well.
+  const about = page.getByRole('button', { name: 'About Chicken' });
+  await expect(about).toBeFocused();
+  await about.click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await about.click();
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeHidden();
 });
 
 test('favourites are saved and listed', async ({ page }) => {

@@ -18,13 +18,27 @@
         type="button"
         class="relative z-10 -mr-1.5 shrink-0 rounded-full p-1.5 text-gray-600 hover:bg-tint-soft hover:text-ink"
         :aria-label="`About ${title}`"
-        @click="showModal = true"
+        @click="showInfo = true"
       >
         <Info class="h-5 w-5" aria-hidden="true" />
       </button>
     </div>
   </article>
-  <Modal v-if="showModal" :title="title" :description="description ?? ''" @close="showModal = false" />
+  <Modal v-if="description" v-model:open="showInfo" :aria-labelledby="titleId" class="m-auto max-w-2xl">
+    <div class="p-6">
+      <h2 :id="titleId" class="mb-4 text-2xl font-bold">{{ title }}</h2>
+      <p class="whitespace-pre-line text-gray-700">{{ description }}</p>
+      <div class="mt-4 flex justify-end">
+        <button
+          type="button"
+          class="rounded-lg bg-orange-700 px-4 py-2 font-semibold text-white shadow-md hover:bg-orange-800"
+          @click="showInfo = false"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </Modal>
 </template>
 
 <script setup lang="ts">
@@ -39,6 +53,7 @@ defineProps<{
   to: string;
 }>();
 
-const showModal = ref(false);
+const showInfo = ref(false);
+const titleId = useId();
 const { onImageError } = usePlaceholderImage();
 </script>

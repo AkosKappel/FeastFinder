@@ -21,6 +21,7 @@ test('meals are planned from the meal page and the planner, moved and removed', 
 
   await page.getByRole('button', { name: 'Add a meal to Friday Dinner' }).click();
   const picker = page.getByRole('dialog', { name: 'Friday dinner' });
+  await expect(picker.getByRole('searchbox', { name: 'Find a meal' })).toBeFocused();
   await picker.getByRole('searchbox', { name: 'Find a meal' }).fill('cur');
   await picker.getByRole('button', { name: 'Green Curry' }).click();
   await expect(page.getByRole('region', { name: 'Friday Dinner' }).getByText('Green Curry')).toBeVisible();

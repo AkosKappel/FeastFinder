@@ -1,44 +1,23 @@
 <template>
-  <!-- Native modal dialog: focus trap, Escape to close and focus return come from the browser. -->
+  <!-- Native modal dialog: focus trap, Escape to close and focus return come from the browser.
+       closedby gives light dismiss where supported; the click on the backdrop covers Safari.
+       cancel fires as Escape or light dismiss starts, so `open` is false before the dialog hides:
+       the close event only arrives a task later, and a quick Ctrl+K in between toggled the stale state. -->
   <dialog
     ref="dialog"
-    class="w-full max-w-2xl rounded-lg bg-surface p-0 text-ink shadow-xl backdrop:bg-black/50"
-    :aria-labelledby="titleId"
-    @close="$emit('close')"
-    @click.self="dialog?.close()"
+    closedby="any"
+    class="w-[calc(100%-2rem)] rounded-xl bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/50"
+    @cancel="open = false"
+    @close="open = false"
+    @click.self="open = false"
   >
-    <div class="p-6">
-      <h2 :id="titleId" class="mb-4 text-2xl font-bold">{{ title }}</h2>
-      <p class="whitespace-pre-line text-gray-700">{{ description }}</p>
-      <div class="mt-4 flex justify-end">
-        <button
-          type="button"
-          class="rounded-lg bg-orange-700 px-4 py-2 font-semibold text-white shadow-md hover:bg-orange-800"
-          @click="dialog?.close()"
-        >
-          Close
-        </button>
-      </div>
-    </div>
+    <slot></slot>
   </dialog>
 </template>
 
 <script setup lang="ts">
-defineProps({
-  title: {
-    type: String,
-    required: true,
-  },
-  description: {
-    type: String,
-    default: '',
-  },
-});
-
-defineEmits(['close']);
-
+const open = defineModel<boolean>('open', { required: true });
 const dialog = useTemplateRef<HTMLDialogElement>('dialog');
-const titleId = useId();
 
-onMounted(() => dialog.value?.showModal());
+watch(open, isOpen => (isOpen ? dialog.value?.showModal() : dialog.value?.close()));
 </script>

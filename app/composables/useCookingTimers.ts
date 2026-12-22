@@ -35,7 +35,7 @@ const beep = () => {
 
 const notify = async (timer: CookingTimer) => {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  const title = `${timer.label} timer is done`;
+  const title = `Timer for ${timer.label} is done`;
   const options = { body: timer.meal, tag: `timer-${timer.id}`, icon: `${useRuntimeConfig().app.baseURL}icon-192.png` };
   try {
     // Phones only show notifications through the service worker.

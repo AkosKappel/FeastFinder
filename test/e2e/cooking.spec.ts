@@ -60,7 +60,7 @@ test('a timer starts from a step and rings when done', async ({ page }) => {
   await page.clock.install();
   await page.goto('meals/52772');
 
-  await page.getByRole('button', { name: 'Start a 35 minutes timer' }).click();
+  await page.getByRole('button', { name: 'Start a timer for 35 minutes' }).click();
   const panel = page.getByRole('list', { name: 'Cooking timers' });
   await expect(panel.getByText('35:00')).toBeVisible();
 
@@ -68,12 +68,12 @@ test('a timer starts from a step and rings when done', async ({ page }) => {
   const countdown = panel.getByText(/^\d+:\d\d$/);
   await page.clock.fastForward('10:00');
   await expect(countdown).toHaveText(/^2[45]:\d\d$/);
-  await page.getByRole('button', { name: /Pause the 35 minutes timer/ }).click();
+  await page.getByRole('button', { name: /Pause the timer for 35 minutes/ }).click();
   const paused = await countdown.textContent();
   await page.clock.fastForward('10:00');
   await expect(countdown).toHaveText(paused!);
 
-  await page.getByRole('button', { name: /Resume the 35 minutes timer/ }).click();
+  await page.getByRole('button', { name: /Resume the timer for 35 minutes/ }).click();
   await page.clock.fastForward('25:01');
   await expect(panel.getByRole('alert')).toHaveText('Done');
 
@@ -150,7 +150,7 @@ test('cooking mode shows one step at a time', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await expect(dialog.getByText('Step 3 of 3')).toBeVisible();
   await expect(dialog.getByText('Bake for 35 minutes.')).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Start a 35 minutes timer' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Start a timer for 35 minutes' })).toBeVisible();
 
   await dialog.getByRole('checkbox', { name: 'Step done' }).check();
   await dialog.getByRole('button', { name: 'Finish' }).click();

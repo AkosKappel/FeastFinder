@@ -46,7 +46,7 @@ test('search goes to the results and keeps the query in the URL', async ({ page 
   await page.getByRole('combobox', { name: 'Search meals' }).press('Enter');
 
   await expect(page).toHaveURL(/\/meals\?q=garlic$/);
-  await expect(page.getByRole('heading', { name: 'Results for "garlic"', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Results for “garlic”', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Garlic Pasta' })).toBeVisible();
   await expect(page.getByText('1 meal', { exact: true })).toBeVisible();
 

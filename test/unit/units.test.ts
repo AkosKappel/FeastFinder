@@ -51,6 +51,8 @@ describe('scaleMeasure', () => {
     ['75g', 0.5, '37.5g'],
     ['1.5 kg', 3, '4.5 kg'],
     ['2 cloves minced', 0.5, '1 clove minced'],
+    ['1 bunch chopped', 2, '2 bunches chopped'],
+    ['2 handfuls', 0.5, '1 handful'],
     ['2-3 tbsp', 2, '4-6 tbsp'],
     ['175g/6oz', 2, '350g/12oz'],
     ['2 x 400g tins', 2, '4 x 400g tins'],
@@ -78,6 +80,8 @@ describe('sumMeasures', () => {
     expect(sumMeasures(['3/4 cup', '2 tbsp'], 'metric')).toEqual(['210 ml']);
     expect(sumMeasures(['2 tbsp', '1 tbsp'], 'metric')).toEqual(['3 tbsp']);
     expect(sumMeasures(['2 cloves', '1 clove chopped'])).toEqual(['3 cloves']);
+    expect(sumMeasures(['1 bunch', '2 bunches'])).toEqual(['3 bunches']);
+    expect(sumMeasures(['1 tblsp', '1 tbs'])).toEqual(['2 tbsp']);
     expect(sumMeasures(['175g/6oz', '25g'])).toEqual(['200 g']);
   });
 

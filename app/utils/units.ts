@@ -11,7 +11,7 @@ interface Unit {
 // Measures are free text, so only "<amount> <unit> [anything else]" is converted.
 const UNITS: [RegExp, Unit][] = [
   [/^(?:cups?|c)$/i, { kind: 'volume', system: 'us', base: 240 }],
-  [/^(?:tablespoons?|tbsp?s?|tbls?|tbl)$/i, { kind: 'volume', system: 'us', base: 15 }],
+  [/^(?:tablespoons?|tbsp?s?|tbls?p?s?)$/i, { kind: 'volume', system: 'us', base: 15 }],
   [/^(?:teaspoons?|tsps?)$/i, { kind: 'volume', system: 'us', base: 5 }],
   [/^(?:fl\.?\s?oz|fluid ounces?)$/i, { kind: 'volume', system: 'us', base: 29.57 }],
   [/^(?:pints?|pt)$/i, { kind: 'volume', system: 'us', base: 473 }],
@@ -150,7 +150,11 @@ const DUAL = new RegExp(String.raw`^(\s*[a-z]+\.?\s*\/\s*)(${AMOUNT})(\s*[a-z. ]
 // A second quantity after the first: "1 lb 8 oz", "3 rashers (100g)".
 const SECOND_QUANTITY =
   /\d\s*[-–]?\s*(?:oz|ounces?|g|grams?|kg|ml|millilit(?:re|er)s?|l|lit(?:re|er)s?|lbs?|pounds?|cups?|tbsp|tsp|tablespoons?|teaspoons?|fl)\b/i;
-const COUNTED = /^(\s*(?:cup|tablespoon|teaspoon|pint|quart|pound|ounce|clove|slice|can|tin|stick|sprig))s?\b/i;
+const COUNTED =
+  /^(\s*(?:cup|tablespoon|teaspoon|pint|quart|pound|ounce|clove|slice|can|tin|stick|sprig|head|packet|bag|bulb|knob|jar|pot|tub|strip|handful|bunch|pinch|dash))(?:e?s)?\b/i;
+/** Puts the unit a measure starts with in singular or plural: "bunch chopped" → "bunches chopped". */
+const countUnit = (text: string, amount: number) =>
+  text.replace(COUNTED, (_, unit: string) => (amount > 1 ? `${unit}${/[cs]h$/i.test(unit) ? 'es' : 's'}` : unit));
 
 const formatScaled = (value: number, following: string) => {
   const unit = unitOf(following.match(/^\s*([a-z]+)/i)?.[1] ?? '');
@@ -177,7 +181,7 @@ export const scaleMeasure = (measure: string, factor: number) => {
   if (SECOND_QUANTITY.test(tail) && !/^\s*x\s*\d/i.test(tail)) return unscaled;
 
   const largest = parseAmount(second ?? first) * factor;
-  const unit = tail.replace(COUNTED, largest > 1 ? '$1s' : '$1');
+  const unit = countUnit(tail, largest);
   return `${scaled(first, tail)}${second ? `${separator}${scaled(second, tail)}` : ''}${unit}`;
 };
 
@@ -203,7 +207,7 @@ interface Total {
 }
 
 const formatTotal = ({ kind, amount, system, spoons, label }: Total, preferred: UnitSystem) => {
-  if (kind === 'count') return `${formatExact(amount)} ${label.replace(COUNTED, amount > 1 ? '$1s' : '$1')}`.trim();
+  if (kind === 'count') return `${formatExact(amount)} ${countUnit(label, amount)}`.trim();
   const shown = preferred === 'original' ? system : preferred;
   return shown === 'us' || (spoons && kind === 'volume') ? toUs(kind, amount, formatExact) : toMetric(kind, amount);
 };
@@ -234,7 +238,7 @@ export const sumMeasures = (measures: string[], system: UnitSystem = 'original')
     const count = measure.match(new RegExp(String.raw`^\s*(${AMOUNT})(\D*)$`));
     if (count && !unit && !/^\s*[-–/]/.test(count[2]!)) {
       const label = count[2]!.replace(PREPARATION, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
-      const key = label.replace(COUNTED, '$1');
+      const key = countUnit(label, 1);
       add(`count ${key}`, {
         kind: 'count',
         amount: parseAmount(count[1]!),

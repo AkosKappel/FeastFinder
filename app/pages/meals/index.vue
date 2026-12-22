@@ -22,7 +22,7 @@ const query = useQueryParam('q', { resets: ['page'] });
 const letter = useQueryParam('letter', { resets: ['page'] });
 const currentPage = usePageParam();
 
-const title = computed(() => (query.value ? `Results for "${query.value}"` : 'Meals'));
+const title = computed(() => (query.value ? `Results for “${query.value}”` : 'Meals'));
 useHead({ title });
 
 const { data: meals, pending, error, refresh } = useMealIndex();

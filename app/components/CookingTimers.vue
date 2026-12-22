@@ -16,7 +16,7 @@
         <button
           type="button"
           class="-m-1 rounded-lg p-2 hover:bg-white/10"
-          :aria-label="`Remove the ${timer.label} timer`"
+          :aria-label="`Remove the timer for ${timer.label}`"
           @click="dismiss(timer)"
         >
           <X class="h-4 w-4" aria-hidden="true" />

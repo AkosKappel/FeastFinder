@@ -16,7 +16,7 @@
       <Refrigerator class="h-8 w-8 shrink-0 text-accent" aria-hidden="true" />
       <span>
         <span class="block font-semibold">Cook with what you have</span>
-        <span class="text-gray-600">Pick several ingredients and find meals that use all of them.</span>
+        <span class="text-gray-600">Pick the ingredients you have and see which meals you are closest to cooking.</span>
       </span>
       <ArrowRight class="ml-auto h-5 w-5 shrink-0 text-gray-500" aria-hidden="true" />
     </nuxt-link>

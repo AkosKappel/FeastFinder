@@ -12,7 +12,7 @@
       </div>
     </div>
   </div>
-  <span class="sr-only">Loading...</span>
+  <span class="sr-only">Loading…</span>
 </template>
 
 <script setup lang="ts">

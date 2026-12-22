@@ -16,7 +16,7 @@
           role="combobox"
           enterkeyhint="search"
           autocomplete="off"
-          :placeholder="voice.isListening.value ? 'Listening...' : 'Search meals, e.g. pasta'"
+          :placeholder="voice.isListening.value ? 'Listening…' : 'Search meals, e.g. pasta'"
           aria-autocomplete="list"
           aria-controls="search-suggestions"
           :aria-expanded="showSuggestions"

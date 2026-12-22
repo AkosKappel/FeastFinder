@@ -4,7 +4,7 @@
       <div class="container mx-auto max-w-5xl px-4 py-12 text-center md:py-16">
         <h1 class="text-4xl font-bold md:text-5xl">About Feast Finder</h1>
         <p class="mx-auto mt-4 max-w-2xl text-lg text-bay-100">
-          A recipe finder for the question "what should I cook today?". Search by meal name, browse by ingredient,
+          A recipe finder for the question “What should I cook today?”. Search by meal name, browse by ingredient,
           category or cuisine, and follow the recipe step by step.
         </p>
         <div class="mt-6 flex flex-wrap justify-center gap-3">
@@ -79,8 +79,8 @@
       >
         <h2 id="author-heading" class="text-2xl font-semibold">Who made it</h2>
         <p class="mt-3 text-gray-700">
-          Feast Finder is a portfolio project by Ákos Kappel. It started in January 2024 and was rebuilt in 2026 on Nuxt
-          4 with tests, accessibility improvements and a new design.
+          Feast Finder is a portfolio project by Ákos Kappel. It started in January 2024 and now runs on Nuxt 4 with
+          tests, accessibility improvements and a new design.
         </p>
         <div class="mt-5 flex flex-wrap gap-3">
           <a

@@ -48,12 +48,12 @@ const iconFor = (duration: StepDuration) => {
 };
 const buttonLabel = (duration: StepDuration) => {
   const timer = timerFor(duration);
-  if (!timer) return `Start a ${duration.label} timer`;
-  if (timer.done) return `${duration.label} timer is done`;
+  if (!timer) return `Start a timer for ${duration.label}`;
+  if (timer.done) return `Timer for ${duration.label} is done`;
   const left = formatCountdown(remaining(timer));
   return timer.endsAt
-    ? `Pause the ${duration.label} timer, ${left} left`
-    : `Resume the ${duration.label} timer, ${left} left`;
+    ? `Pause the timer for ${duration.label}, ${left} left`
+    : `Resume the timer for ${duration.label}, ${left} left`;
 };
 
 const toggle = (duration: StepDuration) => {

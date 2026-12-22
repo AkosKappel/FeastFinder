@@ -18,7 +18,7 @@
             @unknown="name => (unknown = name)"
           />
           <p v-if="unknown" class="mt-2 text-red-700" role="alert">
-            No recipe uses "{{ unknown }}". Try another spelling or pick a suggestion.
+            No recipe uses “{{ unknown }}”. Try another spelling or pick a suggestion.
           </p>
         </div>
 

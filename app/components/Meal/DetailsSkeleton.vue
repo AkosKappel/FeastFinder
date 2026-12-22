@@ -31,7 +31,7 @@
       <div v-for="n in 5" :key="`step-${n}`" class="h-16 rounded-2xl bg-tint-soft"></div>
     </div>
   </div>
-  <span class="sr-only">Loading meal details...</span>
+  <span class="sr-only">Loading meal details…</span>
 </template>
 
 <script setup lang="ts">

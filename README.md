@@ -21,14 +21,14 @@ Feast Finder is a web application for finding recipes by meal name, ingredient, 
 - Search meals by name, with meal and ingredient suggestions while typing or by voice (Web Speech API)
 - Quick find (Ctrl+K or ⌘K): jump to a page, category, cuisine or meal from anywhere with the keyboard
 - Browse meals by first letter, category, ingredient (filtered by type) or cuisine (63 countries with flags), meals from your own country on the home page (from the browser language), or get a random meal
-- What's in my fridge: pick several ingredients and find meals that use all of them, or all but one
+- What's in my fridge: pick the ingredients you have and get meals ranked by how much of the recipe you already have, with what is missing (salt, pepper, water and oil can count as always at home)
 - Meal pages with ingredient images, numbered steps and the embedded cooking video
 - Cooking mode: one step at a time in large text, fullscreen (Fullscreen API), with the screen kept on (Screen Wake Lock API), arrow keys and swipes
 - Timers from the cooking times in the steps, with sound (Web Audio API), vibration and a notification (Notifications API) when done
 - Read aloud (Web Speech API) with the current step highlighted, jumps to the next or previous step, or start from any step
-- Cooking checklist for ingredients and steps, and a shopping list that merges ingredients from several meals, to copy or share
+- Cooking checklist for ingredients and steps, and a shopping list that adds up the amounts from several meals and groups them by aisle, to copy or share
 - Weekly meal planner: lunch and dinner for each day, filled from the meal page, a search or your favourites, with the whole week added to the shopping list in one go, links into cooking mode, share and print
-- Measures as written, in metric or in US units
+- Recipes halved, doubled or tripled, with measures as written, in metric or in US units
 - Favourites saved in the browser, sharing via the Web Share API or the clipboard, print-friendly recipes
 - Animated page changes where the meal photo morphs from the card into the meal page (View Transitions API, off with reduced motion)
 - Light and dark theme (following the system or chosen), works offline for pages and recipes you have opened before, installable as an app

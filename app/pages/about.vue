@@ -151,7 +151,7 @@ const features = [
   {
     icon: Refrigerator,
     title: "What's in my fridge?",
-    text: 'Pick the ingredients you have and find meals that use all of them, or all but one.',
+    text: 'Pick the ingredients you have and see which meals you are closest to cooking, with what is still missing.',
   },
   {
     icon: UtensilsCrossed,
@@ -181,12 +181,12 @@ const features = [
   {
     icon: ShoppingBasket,
     title: 'Shopping list',
-    text: 'Add what you still need from a recipe or the whole week at once. Ingredients are merged, and you can tick them off, copy or share the list.',
+    text: 'Add what you still need from a recipe or the whole week at once. Amounts are added up and sorted by aisle, and you can tick items off, copy or share the list.',
   },
   {
     icon: Scale,
-    title: 'Metric or US units',
-    text: 'Show measures as written, in grams and millilitres, or in cups and ounces.',
+    title: 'Amounts and units',
+    text: 'Halve, double or triple a recipe, and show measures as written, in grams and millilitres, or in cups and ounces.',
   },
   {
     icon: Heart,

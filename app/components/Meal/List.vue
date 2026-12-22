@@ -5,7 +5,7 @@
     <CardGridSkeleton v-else-if="loading || !meals" :count="skeletonCount" />
     <template v-else>
       <p v-if="pageSize" class="mb-4 text-gray-600" aria-live="polite">{{ countLabel(meals.length, 'meal') }}</p>
-      <MealGrid :meals="pageOfMeals" :empty-message="emptyMessage" />
+      <MealGrid :meals="pageItems" :empty-message="emptyMessage" />
       <Pagination v-if="pageSize" v-model="page" :total-pages="totalPages" label="Meal pages" />
     </template>
   </section>
@@ -56,16 +56,8 @@ const props = defineProps({
 
 defineEmits(['retry']);
 
-const currentPage = usePageParam();
-const totalPages = computed(() =>
-  props.pageSize ? Math.max(1, Math.ceil((props.meals?.length ?? 0) / props.pageSize)) : 1,
+const { page, totalPages, pageItems } = usePagination(
+  () => props.meals ?? [],
+  () => props.pageSize || props.meals?.length || 1,
 );
-const page = computed({
-  get: () => Math.min(currentPage.value, totalPages.value),
-  set: value => (currentPage.value = value),
-});
-const pageOfMeals = computed(() => {
-  const meals = props.meals ?? [];
-  return props.pageSize ? meals.slice((page.value - 1) * props.pageSize, page.value * props.pageSize) : meals;
-});
 </script>

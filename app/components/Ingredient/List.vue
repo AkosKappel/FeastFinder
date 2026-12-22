@@ -18,13 +18,13 @@
     </div>
     <ErrorMessage v-if="props.error" @retry="$emit('retry')" />
     <CardGridSkeleton v-else-if="props.loading || !props.ingredients" :count="props.skeletonCount" />
-    <template v-else-if="paginatedIngredients.length">
+    <template v-else-if="pageItems.length">
       <p v-if="props.allowFilter" class="mb-4 text-gray-600" aria-live="polite">
         {{ countLabel(filteredIngredients.length, 'ingredient') }}
       </p>
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         <BrowseCard
-          v-for="ingredient in paginatedIngredients"
+          v-for="ingredient in pageItems"
           :key="ingredient.idIngredient"
           :title="ingredient.strIngredient"
           :image="ingredient.strThumb ? ingredientImageUrl(ingredient.strThumb, 'medium') : placeholderImage"
@@ -85,7 +85,6 @@ defineEmits(['retry']);
 const activeLetter = useQueryParam('letter', { resets: ['page'] });
 const filter = useQueryParam('filter', { resets: ['page'] });
 const activeType = useQueryParam('type', { resets: ['page'] });
-const currentPage = usePageParam();
 const typeSelectId = useId();
 
 // About half the ingredients have no type; they show under "All types" only.
@@ -115,14 +114,5 @@ const filteredIngredients = computed(() => {
   });
 });
 
-const totalPages = computed(() => Math.max(1, Math.ceil(filteredIngredients.value.length / ITEMS_PER_PAGE)));
-const page = computed({
-  get: () => Math.min(currentPage.value, totalPages.value),
-  set: value => (currentPage.value = value),
-});
-
-const paginatedIngredients = computed(() => {
-  const start = (page.value - 1) * ITEMS_PER_PAGE;
-  return filteredIngredients.value.slice(start, start + ITEMS_PER_PAGE);
-});
+const { page, totalPages, pageItems } = usePagination(filteredIngredients, ITEMS_PER_PAGE);
 </script>

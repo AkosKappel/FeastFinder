@@ -15,11 +15,3 @@ export const useQueryParam = (key: string, { resets = [] as string[] } = {}) => 
     },
   });
 };
-
-export const usePageParam = () => {
-  const param = useQueryParam('page');
-  return computed({
-    get: () => Math.max(1, Number.parseInt(param.value, 10) || 1),
-    set: (page: number) => (param.value = page > 1 ? String(page) : ''),
-  });
-};

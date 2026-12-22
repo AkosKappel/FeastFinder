@@ -71,7 +71,7 @@
             <p class="text-gray-600">Meals you have the most ingredients for come first.</p>
           </div>
           <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            <MealCard v-for="{ meal, have, missing } in pageOfMatches" :key="meal.idMeal" :meal="meal">
+            <MealCard v-for="{ meal, have, missing } in pageItems" :key="meal.idMeal" :meal="meal">
               <p class="mt-2 text-sm font-semibold text-accent">
                 {{ missing.length ? `You have ${have} of ${meal.ingredients.length}` : 'You have everything' }}
               </p>
@@ -147,13 +147,7 @@ const matches = computed(() => matchIngredients(meals.value ?? [], selected.valu
 
 const PAGE_SIZE = 24;
 const MISSING_SHOWN = 4;
-const pageParam = usePageParam();
-const totalPages = computed(() => Math.max(1, Math.ceil(matches.value.length / PAGE_SIZE)));
-const page = computed({
-  get: () => Math.min(pageParam.value, totalPages.value),
-  set: value => (pageParam.value = value),
-});
-const pageOfMatches = computed(() => matches.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE));
+const { page, totalPages, pageItems } = usePagination(matches, PAGE_SIZE);
 
 const describeMissing = (missing: string[]) => {
   const shown = missing.slice(0, MISSING_SHOWN).join(', ');

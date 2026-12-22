@@ -18,6 +18,24 @@ test('measures switch between units and stay switched', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Ingredients' }).getByText('180 ml')).toBeVisible();
 });
 
+test('a scaled recipe keeps its amounts in cooking mode and on the shopping list', async ({ page }) => {
+  await page.goto('meals/52772');
+  const ingredients = page.getByRole('region', { name: 'Ingredients' });
+  await ingredients.getByText('2×', { exact: true }).click();
+  await expect(ingredients.getByText('1 ½ cups')).toBeVisible();
+  await expect(ingredients.getByRole('status')).toContainText('Measures are for 2× the recipe');
+
+  await page.getByRole('button', { name: 'Cooking mode' }).click();
+  await expect(page.getByRole('dialog').getByText('1 ½ cups')).toBeVisible();
+  await page.getByRole('button', { name: /Exit/ }).click();
+
+  await ingredients.getByRole('button', { name: 'Add to shopping list' }).click();
+  await ingredients.getByText('3×', { exact: true }).click();
+  await ingredients.getByRole('button', { name: 'Add to shopping list' }).click();
+  await ingredients.getByRole('link', { name: 'shopping list', exact: true }).click();
+  await expect(page.getByText('2 ¼ cups for Teriyaki Chicken Casserole')).toBeVisible();
+});
+
 test('ingredients still needed go on the shopping list', async ({ page }) => {
   await page.goto('meals/52772');
   await page.getByRole('checkbox', { name: 'Got water' }).check();

@@ -84,6 +84,7 @@
 
       <MealIngredients
         v-model:gathered="gathered"
+        v-model:scale="scale"
         :ingredients="ingredients"
         :meal="meal.strMeal"
         class="lg:col-span-2"
@@ -149,7 +150,14 @@ const chipClass =
   'inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1 text-sm text-gray-800 shadow-xs hover:text-accent';
 const tagClass = 'inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700';
 
-const ingredients = computed(() => getIngredientsFromMeal(props.meal));
+// The recipes have no serving counts, so they are multiplied; back to the original for every meal.
+const scale = ref(1);
+const ingredients = computed(() =>
+  getIngredientsFromMeal(props.meal).map(({ name, measure }) => ({
+    name,
+    measure: scaleMeasure(measure, scale.value),
+  })),
+);
 const steps = computed(() => splitInstructions(props.meal.strInstructions));
 const tags = computed(() => formatMealTags(props.meal));
 const videoId = computed(() => youtubeVideoId(props.meal.strYoutube));
@@ -168,6 +176,7 @@ watch(
     readAloud.stop();
     gathered.value = [];
     doneSteps.value = [];
+    scale.value = 1;
   },
 );
 

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { addMealsToShoppingList, addToShoppingList, shoppingListText } from '../../app/utils/shoppingList';
+import {
+  addMealsToShoppingList,
+  addToShoppingList,
+  groupByAisle,
+  shoppingListText,
+  totalOf,
+} from '../../app/utils/shoppingList';
 
 const teriyaki = [
   { name: 'Soy sauce', measure: '3/4 cup' },
@@ -49,10 +55,43 @@ describe('addMealsToShoppingList', () => {
   });
 });
 
+describe('repeated and scaled measures', () => {
+  it('keeps both amounts of an ingredient a recipe lists twice', () => {
+    const [butter] = addToShoppingList([], 'Pie', [
+      { name: 'Butter', measure: '50g' },
+      { name: 'butter', measure: '100g' },
+    ]);
+    expect(butter!.needs).toEqual([{ meal: 'Pie', measure: '50g + 100g' }]);
+    expect(totalOf(butter!)).toBe('150 g');
+  });
+
+  it('updates the measures of a meal only when asked to', () => {
+    const once = addToShoppingList([], 'Pasta', pasta).map(item => ({ ...item, bought: true }));
+    const doubled = [{ name: 'Spaghetti', measure: '1000g' }];
+    expect(addToShoppingList(once, 'Pasta', doubled)).toEqual(once);
+    expect(addToShoppingList(once, 'Pasta', doubled, { replace: true })[1]).toEqual({
+      name: 'Spaghetti',
+      needs: [{ meal: 'Pasta', measure: '1000g' }],
+      bought: false,
+    });
+  });
+});
+
+describe('groupByAisle', () => {
+  it('orders items by aisle and leaves out empty aisles', () => {
+    const list = addToShoppingList(addToShoppingList([], 'Teriyaki', teriyaki), 'Pasta', pasta);
+    expect(groupByAisle(list).map(group => [group.aisle, group.items.map(item => item.name)])).toEqual([
+      ['Pasta, rice and grains', ['Spaghetti']],
+      ['Tins, sauces and oils', ['Soy sauce']],
+      ['Herbs and spices', ['Salt']],
+    ]);
+  });
+});
+
 describe('shoppingListText', () => {
-  it('lists what is still to buy with all measures', () => {
+  it('lists what is still to buy with totals, by aisle', () => {
     const list = addToShoppingList(addToShoppingList([], 'Teriyaki', teriyaki), 'Pasta', pasta);
     list[2]!.bought = true;
-    expect(shoppingListText(list)).toBe('- Soy sauce: 3/4 cup + 2 tbsp\n- Salt');
+    expect(shoppingListText(list)).toBe('Tins, sauces and oils\n- Soy sauce: ⅞ cup\n\nHerbs and spices\n- Salt');
   });
 });

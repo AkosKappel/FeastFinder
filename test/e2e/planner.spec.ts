@@ -63,6 +63,8 @@ test('the week goes on the shopping list and a planned meal opens in cooking mod
   // Both meals share their mocked ingredients, so each is listed once with both meals.
   await expect(page.getByText('3 items to buy', { exact: true })).toBeVisible();
   await expect(page.getByText('for Teriyaki Chicken Casserole · for Garlic Pasta')).toBeVisible();
+  // 3/4 cup of soy sauce in each.
+  await expect(page.getByRole('region', { name: 'Tins, sauces and oils' }).getByText('1 ½ cups')).toBeVisible();
 
   await page.goto('planner');
   await page.getByRole('link', { name: 'Cook Garlic Pasta' }).click();

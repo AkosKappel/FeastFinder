@@ -2,8 +2,14 @@
   <section aria-labelledby="ingredients-heading">
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
       <h2 id="ingredients-heading" class="text-2xl font-semibold">Ingredients</h2>
-      <UnitToggle />
+      <div class="flex flex-wrap gap-2">
+        <OptionToggle v-model="scale" legend="Amount" :options="scaleOptions" />
+        <UnitToggle />
+      </div>
     </div>
+    <p v-if="scale !== 1" class="mb-3 text-gray-700" role="status">
+      Measures are for {{ scaleLabel(scale) }} the recipe. The steps and cooking times are for the original amount.
+    </p>
     <ul class="divide-y divide-line-soft overflow-hidden rounded-2xl bg-surface shadow-xs ring-1 ring-line">
       <li v-for="ingredient in ingredients" :key="ingredient.name" class="flex items-center">
         <label class="flex shrink-0 cursor-pointer items-center self-stretch pr-1 pl-3 print:hidden">
@@ -56,6 +62,11 @@ import type { MealIngredient } from '@/utils/helpers';
 
 const props = defineProps<{ ingredients: MealIngredient[]; meal: string }>();
 const gathered = defineModel<string[]>('gathered', { required: true });
+/** The parent multiplies the measures, so cooking mode and the shopping list get the same amounts. */
+const scale = defineModel<number>('scale', { required: true });
+
+const scaleLabel = (factor: number) => `${factor === 0.5 ? '½' : factor}×`;
+const scaleOptions = SCALES.map(value => ({ value: value as number, label: scaleLabel(value) }));
 
 const units = useUnitSystem();
 const shoppingList = useShoppingList();

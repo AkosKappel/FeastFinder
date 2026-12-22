@@ -6,7 +6,7 @@ export const useShoppingList = () => {
   const items = useLocalStorage<ShoppingItem[]>('feast-finder:shopping-list', []);
 
   const add = (meal: string, ingredients: MealIngredient[]) => {
-    items.value = addToShoppingList(items.value, meal, ingredients);
+    items.value = addToShoppingList(items.value, meal, ingredients, { replace: true });
   };
   const toggleBought = (name: string) => {
     items.value = items.value.map(item => (item.name === name ? { ...item, bought: !item.bought } : item));

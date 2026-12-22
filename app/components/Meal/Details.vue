@@ -74,7 +74,7 @@
           :style="{ ...MEAL_PHOTO_TRANSITION, backgroundImage: `url(${meal.strMealThumb}/medium)` }"
           @error="onImageError"
         />
-        <p v-if="meal.strImageSource" class="mt-1 text-sm text-gray-600">
+        <p v-if="isWebUrl(meal.strImageSource)" class="mt-1 text-sm text-gray-600">
           Image:
           <a :href="meal.strImageSource" target="_blank" rel="noopener noreferrer" class="underline hover:text-accent">
             {{ hostnameOf(meal.strImageSource) }}
@@ -130,7 +130,7 @@
       </div>
     </section>
 
-    <p v-if="meal.strSource" class="mt-8 flex items-center gap-2 text-gray-700">
+    <p v-if="isWebUrl(meal.strSource)" class="mt-8 flex items-center gap-2 text-gray-700">
       <ExternalLink class="h-4 w-4" aria-hidden="true" />
       Original recipe:
       <a :href="meal.strSource" target="_blank" rel="noopener noreferrer" class="underline hover:text-accent">

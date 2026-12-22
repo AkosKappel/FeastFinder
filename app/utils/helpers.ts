@@ -73,6 +73,9 @@ export const youtubeVideoId = (url: string | null) => {
   }
 };
 
+/** Recipe links come from TheMealDB, so only web addresses may become links. */
+export const isWebUrl = (url: string | null): url is string => /^https?:\/\//i.test(url ?? '');
+
 export const hostnameOf = (url: string) => {
   try {
     return new URL(url).hostname.replace(/^www\./, '');

@@ -5,6 +5,7 @@ import {
   countLabel,
   formatMealTags,
   hostnameOf,
+  isWebUrl,
   getIngredientsFromMeal,
   ingredientImageUrl,
   mealImageSrcset,
@@ -131,6 +132,16 @@ describe('youtubeVideoId', () => {
     expect(youtubeVideoId('https://www.youtube.com/watch?v=bad')).toBeNull();
     expect(youtubeVideoId('not a url')).toBeNull();
     expect(youtubeVideoId(null)).toBeNull();
+  });
+});
+
+describe('isWebUrl', () => {
+  it('accepts only http and https addresses', () => {
+    expect(isWebUrl('https://www.bbcgoodfood.com/recipes/x')).toBe(true);
+    expect(isWebUrl('http://example.com')).toBe(true);
+    expect(isWebUrl('javascript:alert(1)')).toBe(false);
+    expect(isWebUrl('example.com/recipe')).toBe(false);
+    expect(isWebUrl(null)).toBe(false);
   });
 });
 

@@ -2,3 +2,8 @@
 allowBuilds:
   esbuild: false
   unrs-resolver: false
+# Nitro's build tools still ask for tar 7 and minimatch 10, which have open advisories. They only run
+# at build time. Remove each line once @mapbox/node-pre-gyp and archiver ask for the patched versions.
+overrides:
+  '@mapbox/node-pre-gyp>tar': ^8.0.2
+  'readdir-glob>minimatch': ^11.0.8

@@ -10,7 +10,11 @@ export const useReadAloud = (steps: MaybeRefOrGetter<string[]>) => {
 
   const stop = () => {
     run++;
-    if (isSupported.value) window.speechSynthesis.cancel();
+    if (isSupported.value) {
+      window.speechSynthesis.cancel();
+      // cancel() leaves a paused voice paused, and everything spoken after it would stay silent.
+      window.speechSynthesis.resume();
+    }
     status.value = 'idle';
     currentStep.value = -1;
   };

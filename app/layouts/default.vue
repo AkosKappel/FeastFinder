@@ -29,9 +29,13 @@
 <script setup lang="ts">
 import { WifiOff } from '@lucide/vue';
 
-// Reload whatever failed while offline as soon as the connection is back.
+// Reload whatever failed while offline as soon as the connection is back. Only what failed: a refresh
+// puts the page back in its loading state, which would reset a recipe someone is cooking from.
 const online = useOnline();
-watch(online, isOnline => isOnline && refreshNuxtData());
+const { payload } = useNuxtApp();
+watch(online, isOnline => {
+  if (isOnline) refreshNuxtData(Object.keys(payload._errors).filter(key => payload._errors[key]));
+});
 
 // One canonical address per page, without filters or paging in the query. Pages are folders on
 // GitHub Pages, so the address ends with a slash.

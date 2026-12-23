@@ -105,9 +105,15 @@ test('reading aloud can jump between steps', async ({ page }) => {
             utterance.onstart?.();
           }
         },
+        // Like in browsers, cancel() clears the queue but does not end a pause.
+        paused: false,
         cancel: () => (queue.length = 0),
-        pause: () => {},
-        resume: () => {},
+        pause() {
+          this.paused = true;
+        },
+        resume() {
+          this.paused = false;
+        },
       },
     });
   });
@@ -126,7 +132,9 @@ test('reading aloud can jump between steps', async ({ page }) => {
   await page.getByRole('button', { name: 'Previous step' }).click();
   await expect(current).toContainText('Combine soy sauce');
 
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await page.getByRole('button', { name: 'Read aloud from step 1' }).click();
+  expect(await page.evaluate(() => speechSynthesis.paused)).toBe(false);
   await expect(current).toContainText('Preheat oven');
   expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual([
     'Preheat oven to 350° F.',
@@ -156,4 +164,32 @@ test('cooking mode shows one step at a time', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Finish' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('checkbox', { name: 'Bake for 35 minutes.' })).toBeChecked();
+});
+
+test('arrow keys still move between steps after ticking one off', async ({ page }) => {
+  await page.goto('meals/52772');
+  await page.getByRole('button', { name: 'Cooking mode' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Teriyaki Chicken Casserole' });
+  await dialog.getByRole('button', { name: 'Start cooking' }).click();
+
+  await dialog.getByRole('checkbox', { name: 'Step done' }).check();
+  await page.keyboard.press('ArrowRight');
+  await expect(dialog.getByText('Step 2 of 3')).toBeVisible();
+});
+
+test('a short loss of connection keeps the cooking progress', async ({ page, context }) => {
+  await page.goto('meals/52772');
+  await page.getByRole('checkbox', { name: 'Got water' }).check();
+  await page.getByRole('button', { name: 'Cooking mode' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Teriyaki Chicken Casserole' });
+  await dialog.getByRole('button', { name: 'Start cooking' }).click();
+
+  await context.setOffline(true);
+  await expect(page.getByText('You are offline.')).toBeAttached();
+  await context.setOffline(false);
+  await expect(page.getByText('You are offline.')).not.toBeAttached();
+
+  await expect(dialog.getByText('Step 1 of 3')).toBeVisible();
+  await dialog.getByRole('button', { name: /Exit/ }).click();
+  await expect(page.getByRole('checkbox', { name: 'Got water' })).toBeChecked();
 });

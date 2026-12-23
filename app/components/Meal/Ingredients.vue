@@ -11,7 +11,7 @@
       Measures are for {{ scaleLabel(scale) }} the recipe. The steps and cooking times are for the original amount.
     </p>
     <ul class="divide-y divide-line-soft overflow-hidden rounded-2xl bg-surface shadow-xs ring-1 ring-line">
-      <li v-for="ingredient in ingredients" :key="ingredient.name" class="flex items-center">
+      <li v-for="(ingredient, index) in ingredients" :key="index" class="flex items-center">
         <label class="flex shrink-0 cursor-pointer items-center self-stretch pr-1 pl-3 print:hidden">
           <input
             v-model="gathered"

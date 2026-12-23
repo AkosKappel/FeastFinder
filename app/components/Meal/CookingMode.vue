@@ -55,7 +55,7 @@
               <UnitToggle />
             </div>
             <ul class="grid gap-2 sm:grid-cols-2">
-              <li v-for="ingredient in ingredients" :key="ingredient.name">
+              <li v-for="(ingredient, index) in ingredients" :key="index">
                 <label
                   class="flex cursor-pointer items-center gap-3 rounded-2xl bg-surface px-4 py-3 text-lg shadow-xs ring-1 ring-line"
                 >
@@ -181,8 +181,8 @@ watch(
 );
 
 const onKeydown = (event: KeyboardEvent) => {
-  // Arrow keys still move between the unit options and inside form fields.
-  if (event.target instanceof HTMLInputElement) return;
+  // Arrow keys still move between the unit options. A ticked checkbox keeps the focus but has no use for them.
+  if (event.target instanceof HTMLInputElement && event.target.type === 'radio') return;
   if (event.key === 'ArrowRight' || event.key === 'PageDown') go(current.value + 1);
   else if (event.key === 'ArrowLeft' || event.key === 'PageUp') go(current.value - 1);
   else return;

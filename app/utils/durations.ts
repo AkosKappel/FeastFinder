@@ -7,6 +7,7 @@ export interface StepDuration {
 const WORDS: Record<string, number> = {
   a: 1,
   an: 1,
+  another: 1,
   one: 1,
   two: 2,
   three: 3,
@@ -33,9 +34,10 @@ const NUMBER = `\\d+(?:\\.\\d+)?(?:\\s*[½¼¾])?|\\d+\\s+\\d\\/\\d|\\d\\/\\d|[�
   .sort((a, b) => b.length - a.length)
   .join('|')}`;
 // "35 minutes", "20-25 mins", "1 1/2 hours", "half an hour", "an hour and 15 minutes"
+// "10 more minutes" and "another minute" count too.
 // \b does not match before a fraction symbol, because it is not a word character.
 const DURATION = new RegExp(
-  `(?:\\b|(?=[½¼¾]))(${NUMBER})(?:\\s*(?:-|–|to)\\s*(${NUMBER}))?\\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\\b`,
+  `(?:\\b|(?=[½¼¾]))(${NUMBER})(?:\\s*(?:-|–|to)\\s*(${NUMBER}))?\\s*(?:(?:more|further|extra|or so)\\s+)?(hours?|hrs?|minutes?|mins?|seconds?|secs?)\\b`,
   'gi',
 );
 // Joins "1 hour" and "15 minutes" when only a space or "and" separates them.

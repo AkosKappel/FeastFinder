@@ -25,6 +25,15 @@ describe('findDurations', () => {
     expect(findDurations('Fry for ten minutes')[0]?.seconds).toBe(600);
   });
 
+  it('reads times that are added to earlier ones', () => {
+    expect(findDurations('Cook for 10 more minutes')).toEqual([{ label: '10 more minutes', seconds: 600 }]);
+    expect(findDurations('Fry for 2-3 more minutes')[0]?.seconds).toBe(120);
+    expect(findDurations('Stir for another minute')[0]?.seconds).toBe(60);
+    expect(findDurations('Bake for a further hour')[0]?.seconds).toBe(3600);
+    expect(findDurations('Bake for another 10 minutes')).toEqual([{ label: '10 minutes', seconds: 600 }]);
+    expect(findDurations('Cook for a few more minutes')).toEqual([]);
+  });
+
   it('joins hours and minutes written together', () => {
     expect(findDurations('Bake 1 hour and 15 minutes until golden')).toEqual([
       { label: '1 hour and 15 minutes', seconds: 4500 },

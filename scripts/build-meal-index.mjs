@@ -93,7 +93,8 @@ const index = recipes.meals
 
     const ingredients = [];
     for (let i = 1; i <= 20; i++) {
-      const name = meal[`strIngredient${i}`]?.trim().toLowerCase();
+      // "Free-range egg, beaten" is an egg; the fridge page also separates its ingredients with commas.
+      const name = meal[`strIngredient${i}`]?.split(',')[0].trim().toLowerCase();
       if (name && !ingredients.includes(name)) ingredients.push(name);
     }
 

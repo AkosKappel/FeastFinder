@@ -1,6 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
+import { pageHead, writePageHead } from './scripts/page-head';
 import { indexPaths } from './scripts/site-routes.mjs';
 
 const baseURL = '/';
@@ -32,7 +33,18 @@ export default defineNuxtConfig({
   css: ['~/assets/css/tailwind.css'],
   vite: { plugins: [tailwindcss()] },
   runtimeConfig: { public: { siteUrl } },
-  nitro: { prerender: { routes: indexRoutes() } },
+  nitro: {
+    prerender: { routes: indexRoutes() },
+    hooks: {
+      'prerender:generate'(route) {
+        const path = route.route.replace(/^\/|\/$/g, '');
+        const head = pageHead(path, id => JSON.parse(readFileSync(`public/data/saved/meals/${id}.json`, 'utf8')));
+        if (head && route.contents) {
+          route.contents = writePageHead(route.contents, siteUrl + (path && `${encodeURI(decodeURI(path))}/`), head);
+        }
+      },
+    },
+  },
   app: {
     baseURL,
     buildAssetsDir: 'assets',

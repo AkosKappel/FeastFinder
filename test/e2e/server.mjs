@@ -20,6 +20,7 @@ const TYPES = {
   '.ico': 'image/x-icon',
   '.webmanifest': 'application/manifest+json',
   '.xml': 'application/xml',
+  '.txt': 'text/plain',
 };
 
 const fileFor = async pathname => {

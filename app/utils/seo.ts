@@ -1,4 +1,4 @@
-import type { Meal } from '@/types/Meal';
+import type { Meal } from '../types/Meal';
 import { countLabel, getIngredientsFromMeal, splitInstructions } from './helpers';
 
 // Search result snippet, e.g. "Japanese Chicken recipe with 9 ingredients and 6 steps: Teriyaki Chicken Casserole."
@@ -21,7 +21,7 @@ export const recipeJsonLd = (meal: Meal) => ({
   image: [meal.strMealThumb],
   description: mealDescription(meal),
   recipeCategory: meal.strCategory ?? undefined,
-  recipeCuisine: meal.strArea ?? undefined,
+  recipeCuisine: meal.strArea ?? meal.strCountry ?? undefined,
   keywords: meal.strTags ?? undefined,
   recipeIngredient: getIngredientsFromMeal(meal).map(({ name, measure }) => (measure ? `${measure} ${name}` : name)),
   recipeInstructions: splitInstructions(meal.strInstructions).map(text => ({ '@type': 'HowToStep', text })),

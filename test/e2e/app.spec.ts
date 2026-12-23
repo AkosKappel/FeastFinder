@@ -282,3 +282,17 @@ test.describe('with the operating system in dark mode', () => {
     await expect(html).toHaveClass(/dark/);
   });
 });
+
+test('shared links preview the page they open, without duplicate tags once the app runs', async ({ page, request }) => {
+  const html = await (await request.get('meals/52772/')).text();
+  expect(html).toContain('<title>Teriyaki Chicken Casserole · Feast Finder</title>');
+  expect(html).toMatch(/og:image" content="https:\/\/www\.themealdb\.com/);
+  expect(await (await request.get('planner/')).text()).toContain('<meta name="robots" content="noindex">');
+  expect(await (await request.get('robots.txt')).text()).toContain('sitemap.xml');
+
+  await page.goto('meals/52772/');
+  await expect(page.getByRole('heading', { name: 'Teriyaki Chicken Casserole', level: 1 })).toBeVisible();
+  for (const tag of ['title', 'link[rel="canonical"]', 'meta[name="description"]', 'meta[property="og:url"]']) {
+    await expect(page.locator(`head ${tag}`)).toHaveCount(1);
+  }
+});

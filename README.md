@@ -57,7 +57,7 @@ Feast Finder is a web application for finding recipes by meal name, ingredient, 
 - **When TheMealDB is down:** a full copy of the recipes, categories and ingredients is committed in `data/recipes.json`. The build uses it when the API does not answer, and every build ships the recipes with the site (`public/data/saved/`), so pages fall back to them when a live request fails. Photos still come from TheMealDB. `pnpm data:save` refreshes the committed copy.
 - **Offline:** a small service worker (`public/sw.js`) keeps the app shell, built assets, recipe data and images, so pages you have visited open without a connection.
 - **Hosting:** GitHub Pages serves static files only. Every meal, category and cuisine gets a prerendered copy of the app shell, so their links return 200 and can be indexed; other paths load the app from `404.html`.
-- **SEO:** canonical URLs, page descriptions, `Recipe` structured data on meal pages, a sitemap built with the meal index, and a link preview image.
+- **SEO:** canonical URLs, page descriptions, `Recipe` structured data on meal pages, a sitemap built with the meal index, and link previews written into each prerendered page (`scripts/page-head.ts`).
 
 ## Getting started
 

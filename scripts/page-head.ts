@@ -46,13 +46,13 @@ export const pageHead = (path: string, loadMeal: (id: string) => Meal): PageHead
   }
 };
 
-const escape = (text: string) =>
+const escapeHtml = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 /** Replaces the value `pattern` finds between its two groups, and fails when the shell has changed. */
 const fill = (html: string, pattern: RegExp, value: string) => {
   if (!pattern.test(html)) throw new Error(`The app shell has no ${pattern}`);
-  return html.replace(pattern, (_, before: string, after: string) => before + escape(value) + after);
+  return html.replace(pattern, (_, before: string, after: string) => before + escapeHtml(value) + after);
 };
 
 const meta = (name: string) => new RegExp(`(<meta (?:name|property)="${name}" content=")[^"]*(")`);
@@ -72,8 +72,8 @@ export const writePageHead = (html: string, url: string, { title, description, i
     page = fill(page, meta('og:image'), image).replace(/<meta property="og:image:(?:width|height|alt)"[^>]*>/g, '');
   }
   const added = [
-    `<link rel="canonical" href="${escape(url)}">`,
-    `<meta property="og:url" content="${escape(url)}">`,
+    `<link rel="canonical" href="${escapeHtml(url)}">`,
+    `<meta property="og:url" content="${escapeHtml(url)}">`,
     noindex ? '<meta name="robots" content="noindex">' : '',
   ].join('');
   return page.replace('</head>', `${added}</head>`);

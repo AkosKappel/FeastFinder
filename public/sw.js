@@ -102,3 +102,13 @@ self.addEventListener('fetch', event => {
     event.respondWith(cacheFirst(photo, event, IMAGES, 60));
   }
 });
+
+// A tap on "Timer is done" goes back to the open app, where the timer is, or opens the recipe again.
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then(([latest]) => (latest ? latest.focus() : self.clients.openWindow(event.notification.data?.url ?? BASE))),
+  );
+});

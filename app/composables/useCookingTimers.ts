@@ -37,8 +37,15 @@ const beep = () => {
 
 const notify = async (timer: CookingTimer) => {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const { baseURL } = useRuntimeConfig().app;
   const title = `Timer for ${timer.label} is done`;
-  const options = { body: timer.meal, tag: `timer-${timer.id}`, icon: `${useRuntimeConfig().app.baseURL}icon-192.png` };
+  const options = {
+    body: timer.meal,
+    tag: `timer-${timer.id}`,
+    icon: `${baseURL}icon-192.png`,
+    // For the service worker, which handles the tap.
+    data: { url: `${baseURL}meals/${timer.mealId}` },
+  };
   try {
     // Phones only show notifications through the service worker.
     const registration = await navigator.serviceWorker?.getRegistration();

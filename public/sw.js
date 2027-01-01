@@ -6,7 +6,8 @@ const VERSION = 'v1';
 const SHELL = `shell-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const DATA = `data-${VERSION}`;
-const IMAGES = `images-${VERSION}`;
+// Apart from the others: the first version also kept photos that had failed to load.
+const IMAGES = 'images-v2';
 const BASE = new URL('./', self.location).pathname;
 
 self.addEventListener('install', event => {
@@ -63,8 +64,7 @@ const cacheFirst = async (request, event, cacheName, maxEntries) => {
   const cached = await caches.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  // Opaque responses (cross-origin images) have status 0 but are still usable.
-  if (response.ok || response.type === 'opaque') saveInBackground(event, cacheName, request, response.clone(), maxEntries);
+  if (response.ok) saveInBackground(event, cacheName, request, response.clone(), maxEntries);
   return response;
 };
 
@@ -96,8 +96,9 @@ self.addEventListener('fetch', event => {
   ) {
     event.respondWith(staleWhileRevalidate(request, event));
   } else if (request.destination === 'image') {
-    // TheMealDB photos load without CORS, so they are opaque and browsers count each one as several
-    // MB of storage quota. A small cap keeps the image cache from eating the quota.
-    event.respondWith(cacheFirst(request, event, IMAGES, 60));
+    // Asking with CORS shows whether a photo from TheMealDB loaded, so a failed one is not kept, and stops
+    // browsers from counting each photo as several MB of storage, as they do for opaque responses.
+    const photo = new Request(request.url, { mode: 'cors', credentials: 'omit' });
+    event.respondWith(cacheFirst(photo, event, IMAGES, 60));
   }
 });

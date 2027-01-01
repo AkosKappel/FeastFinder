@@ -16,7 +16,7 @@
           <input
             v-model="gathered"
             type="checkbox"
-            :value="ingredient.name"
+            :value="index"
             class="h-5 w-5 accent-orange-700"
             :aria-label="`Got ${ingredient.name}`"
           />
@@ -24,7 +24,7 @@
         <nuxt-link
           :to="`/ingredients/${encodeURIComponent(ingredient.name)}`"
           class="flex flex-1 items-center gap-3 px-3 py-2 hover:bg-orange-50"
-          :class="gathered.includes(ingredient.name) && 'text-gray-500 line-through'"
+          :class="gathered.includes(index) && 'text-gray-500 line-through'"
         >
           <img
             :src="ingredientThumbUrl(ingredient.name, 'small')"
@@ -61,7 +61,7 @@ import { Check, ShoppingBasket } from '@lucide/vue';
 import type { MealIngredient } from '@/utils/helpers';
 
 const props = defineProps<{ ingredients: MealIngredient[]; meal: string }>();
-const gathered = defineModel<string[]>('gathered', { required: true });
+const gathered = defineModel<number[]>('gathered', { required: true });
 /** The parent multiplies the measures, so cooking mode and the shopping list get the same amounts. */
 const scale = defineModel<number>('scale', { required: true });
 
@@ -76,6 +76,6 @@ const added = computed(() => shoppingList.hasMeal(props.meal));
 const addMissing = () =>
   shoppingList.add(
     props.meal,
-    props.ingredients.filter(ingredient => !gathered.value.includes(ingredient.name)),
+    props.ingredients.filter((_, index) => !gathered.value.includes(index)),
   );
 </script>

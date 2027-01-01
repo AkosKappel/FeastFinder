@@ -56,6 +56,23 @@ test('ingredients still needed go on the shopping list', async ({ page }) => {
   expect(violations.filter(violation => violation.impact === 'serious' || violation.impact === 'critical')).toEqual([]);
 });
 
+test('an ingredient listed twice is ticked off once per line', async ({ page }) => {
+  const meal = { ...teriyaki, strIngredient3: 'Water', strMeasure3: '2 cups' };
+  await page.route('**/lookup.php*', route =>
+    route.fulfill({ json: { meals: [{ ...meal, strIngredient2: 'Water' }] } }),
+  );
+  await page.goto('meals/52772');
+
+  const water = page.getByRole('checkbox', { name: 'Got Water' });
+  await water.first().check();
+  await expect(water.last()).not.toBeChecked();
+
+  // The line still missing goes on the shopping list, with its own amount.
+  await page.getByRole('button', { name: 'Add the rest to shopping list' }).click();
+  await page.getByRole('link', { name: 'shopping list', exact: true }).click();
+  await expect(page.getByText('2 cups for Teriyaki Chicken Casserole')).toBeVisible();
+});
+
 test('a timer starts from a step and rings when done', async ({ page }) => {
   await page.clock.install();
   await page.goto('meals/52772');

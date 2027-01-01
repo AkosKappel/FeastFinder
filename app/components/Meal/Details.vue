@@ -165,8 +165,9 @@ const videoId = computed(() => youtubeVideoId(props.meal.strYoutube));
 const readAloud = useReadAloud(steps);
 const { onImageError } = usePlaceholderImage();
 
-// Cooking checklist: ingredients gathered and steps done, for this visit only.
-const gathered = ref<string[]>([]);
+// Cooking checklist: ingredients gathered and steps done, for this visit only. Both by position, because
+// a recipe can list an ingredient twice.
+const gathered = ref<number[]>([]);
 const doneSteps = ref<number[]>([]);
 const cooking = ref(false);
 

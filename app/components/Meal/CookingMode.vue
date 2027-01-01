@@ -59,13 +59,8 @@
                 <label
                   class="flex cursor-pointer items-center gap-3 rounded-2xl bg-surface px-4 py-3 text-lg shadow-xs ring-1 ring-line"
                 >
-                  <input
-                    v-model="gathered"
-                    type="checkbox"
-                    :value="ingredient.name"
-                    class="h-6 w-6 accent-orange-700"
-                  />
-                  <span class="capitalize" :class="gathered.includes(ingredient.name) && 'text-gray-500 line-through'">
+                  <input v-model="gathered" type="checkbox" :value="index" class="h-6 w-6 accent-orange-700" />
+                  <span class="capitalize" :class="gathered.includes(index) && 'text-gray-500 line-through'">
                     {{ ingredient.name }}
                   </span>
                   <span v-if="ingredient.measure" class="ml-auto text-right text-gray-600">
@@ -125,7 +120,7 @@ const props = defineProps<{
 }>();
 const open = defineModel<boolean>('open', { required: true });
 const done = defineModel<number[]>('done', { required: true });
-const gathered = defineModel<string[]>('gathered', { required: true });
+const gathered = defineModel<number[]>('gathered', { required: true });
 
 const headerButtonClass =
   'inline-flex items-center gap-2 rounded-xl bg-bay-800 px-3 py-2.5 font-semibold hover:bg-bay-700';

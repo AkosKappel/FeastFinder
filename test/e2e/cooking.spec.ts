@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { mockApi } from './mocks';
+import { mockApi, teriyaki } from './mocks';
 
 test.beforeEach(async ({ page }) => {
   await mockApi(page);
@@ -81,6 +81,19 @@ test('a timer starts from a step and rings when done', async ({ page }) => {
   await page.getByRole('link', { name: 'Cuisine: Japan' }).click();
   await expect(page.getByRole('heading', { name: 'Japan cuisine' })).toBeVisible();
   await expect(panel.getByText('Teriyaki Chicken Casserole')).toBeVisible();
+});
+
+test('the same cooking time twice in a step gives two timers', async ({ page }) => {
+  const meal = { ...teriyaki, strInstructions: 'Fry for 5 minutes, then turn and fry for 5 minutes.' };
+  await page.route('**/lookup.php*', route => route.fulfill({ json: { meals: [meal] } }));
+  await page.goto('meals/52772');
+
+  const startButtons = page.getByRole('button', { name: 'Start a timer for 5 minutes' });
+  await expect(startButtons).toHaveCount(2);
+  await startButtons.last().click();
+  await expect(startButtons).toHaveCount(1);
+  await startButtons.click();
+  await expect(page.getByRole('list', { name: 'Cooking timers' }).getByRole('listitem')).toHaveCount(2);
 });
 
 test('reading aloud can jump between steps', async ({ page }) => {

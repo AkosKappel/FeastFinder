@@ -5,6 +5,8 @@ export interface CookingTimer {
   meal: string;
   mealId: string;
   step: number;
+  /** Which of the step's times this is; a step can name the same time twice. */
+  position: number;
   /** Set while running; paused and finished timers keep their time in remainingMs. */
   endsAt: number | null;
   remainingMs: number;
@@ -77,10 +79,12 @@ const keepTicking = () => {
 export const useCookingTimers = () => {
   const remaining = (timer: CookingTimer) => (timer.endsAt ? timer.endsAt - now.value : timer.remainingMs);
 
-  const find = (mealId: string, step: number, label: string) =>
-    timers.value.find(timer => timer.mealId === mealId && timer.step === step && timer.label === label);
+  const find = (mealId: string, step: number, position: number) =>
+    timers.value.find(timer => timer.mealId === mealId && timer.step === step && timer.position === position);
 
-  const start = (timer: { label: string; seconds: number; meal: string; mealId: string; step: number }) => {
+  const start = (
+    timer: Pick<CookingTimer, 'label' | 'meal' | 'mealId' | 'step' | 'position'> & { seconds: number },
+  ) => {
     // Sound and notification permission both need the click that starts the timer.
     if (!audio && 'AudioContext' in window) audio = new AudioContext();
     audio?.resume();
